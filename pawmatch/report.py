@@ -63,6 +63,30 @@ def detector_table(results):
         f"{latency['int8']['p50_ms']:.1f} |"])
 
 
+STUDY_MODELS = {"frozen": "Frozen DINOv2 ViT-S/14", "arcface": "ArcFace fine-tune",
+                "arcface_bh": "ArcFace + batch-hard mining"}
+
+
+def study_table(results):
+    r = results.get("dogfacenet_study.json")
+    if not r:
+        return "Not run yet. The protocol is fixed in `decisions.md` and `configs/dogfacenet_train.toml`."
+
+    def cell(m):
+        return _pct(m) + (f", seed SD {100 * m['seed_std']:.2f}" if "seed_std" in m else "")
+
+    c, n = r["settings"], r["n"]["rank1"]
+    lines = [r["headline"], "",
+             f"{n['values']:,} queries over {n['dogs']} dogs, none seen in training or validation. Fine-tuned rows are the "
+             f"mean of {len(r['seeds'])} seeds, with 95% bootstrap intervals over dogs. Both fine-tunes use {c['steps']} "
+             f"steps and backbone learning rate {c['lr_backbone']:g}, chosen on validation. {r['hardware']}.", "",
+             f"| Model | Rank-1 | Rank-5 | mAP | Open-set rank-1 | TAR at {100 * r['tar_at']['target_far']:g}% target FAR |",
+             "|---|---|---|---|---|---|"]
+    keys = ("rank1", "rank5", "map_leave_one_out", "open_set_rank1", "tar")
+    lines += [f"| {STUDY_MODELS[m]} | " + " | ".join(cell(v[k]) for k in keys) + " |" for m, v in r["models"].items()]
+    return "\n".join(lines)
+
+
 CUDA_VERSIONS = {"v0_naive": "CPU scalar", "v5_ilp": "CPU AVX2", "cuda_with_transfer": "CUDA, with transfers",
                  "cuda_kernel_only": "CUDA, kernel only"}
 
@@ -98,7 +122,7 @@ def problem(results):
             f"Med Assoc 2009). Sources and caveats are in `results/external.json`.")
 
 
-SECTIONS = {"problem": problem, "m1": m1_table, "detector": detector_table, "m4": m4_table, "cuda": cuda_table}
+SECTIONS = {"problem": problem, "m1": m1_table, "detector": detector_table, "m4": m4_table, "cuda": cuda_table, "study": study_table}
 EXTERNAL = "external.json"  # sourced outside figures: shown in the README, never offered as project results
 
 

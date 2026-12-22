@@ -1,10 +1,11 @@
 CONFIG ?= configs/dogfacenet.toml
 RUN ?= arcface_bh
 PORT ?= 8000
+STAGE ?= all
 PY = venv/bin/python
 BACKBONES = resnet50_in1k clip_vitb16 dinov2_vits14
 
-.PHONY: data embed eval train rerank-head retrieve precision-test detect serve export cpp cpp-test bench bench-cuda test readme facts
+.PHONY: data embed eval train study rerank-head retrieve precision-test detect serve export cpp cpp-test bench bench-cuda test readme facts
 
 data:
 	$(PY) -m pawmatch.data $(CONFIG)
@@ -21,6 +22,9 @@ train:
 	$(PY) -m pawmatch.train $(CONFIG) $(RUN)
 	$(PY) -m pawmatch.embed $(CONFIG) dinov2_vits14 --run $(RUN) --corrupt
 	$(PY) -m pawmatch.evaluate $(CONFIG) $(RUN)
+
+study:
+	$(PY) -m pawmatch.study configs/dogfacenet_train.toml $(STAGE)
 
 rerank-head:
 	$(PY) -m pawmatch.xattn $(CONFIG) train

@@ -7,8 +7,8 @@ PetFace budget (decisions.md): three runs. Arm (a) "arcface" has no hard-negativ
 mining and arm (b) "arcface_bh" adds the batch-hard term; together they are the
 hard-negative ablation, with the same sampler and schedule. Run (c) "augmented"
 repeats the arm with higher val_a rank-1 and adds the Milestone 2 corruption
-augmentation. Each run includes its head warm-up. Outside PetFace only smoke-test
-steps are allowed.
+augmentation. Each run includes its head warm-up. Outside PetFace this entry point
+allows only smoke-test steps; the DogFaceNet training study is pawmatch.study.
 """
 import json
 import math
@@ -82,10 +82,16 @@ def lr_scales(step, steps):
     return c, c
 
 
-def fit(model, tf, items, hard_negative_weight, steps, seed=0, precision="fp32", augment=False, log_every=50):
+def fit(model, tf, items, hard_negative_weight, steps, seed=0, precision="fp32", augment=False, log_every=50,
+        lr_backbone=LR_BACKBONE, stop=None, on_step=None, checkpoint=None, checkpoint_every=100):
     """Train model in place for a fixed number of steps. precision is "fp32" or "bf16"
     (autocast for the backbone; losses stay in fp32). augment adds the SYNTHETIC
-    corruption augmentation of run (c). Returns one record per step."""
+    corruption augmentation of run (c). Returns one record per step.
+
+    stop ends the run early on the same learning-rate schedule. on_step(step, model) runs
+    after each step and may add a dict to that step's record. With checkpoint, the full
+    training state is saved there every checkpoint_every steps, and a later call with the
+    same arguments continues from it."""
     torch.manual_seed(seed)
     rng = random.Random(seed)
     classes = {d: k for k, d in enumerate(sorted({d for _, d in items}))}
@@ -96,10 +102,27 @@ def fit(model, tf, items, hard_negative_weight, steps, seed=0, precision="fp32",
     head = ArcFace(model.num_features, len(classes)).to(dev)
     model.to(dev).train()
     opt = torch.optim.AdamW([{"params": head.parameters(), "lr": LR_HEAD},
-                             {"params": model.parameters(), "lr": LR_BACKBONE}], weight_decay=WEIGHT_DECAY)
+                             {"params": model.parameters(), "lr": lr_backbone}], weight_decay=WEIGHT_DECAY)
     sched = torch.optim.lr_scheduler.LambdaLR(opt, [lambda s: lr_scales(s, steps)[0], lambda s: lr_scales(s, steps)[1]])
     batches, log = [], []
-    for step in range(steps):
+    settings = {"steps": steps, "seed": seed, "precision": precision, "augment": augment, "lr_backbone": lr_backbone,
+                "hard_negative_weight": hard_negative_weight, "n_items": len(items), "n_dogs": len(classes)}
+    if checkpoint and checkpoint.exists():
+        if augment:
+            raise ValueError("resuming a run with corruption augmentation is not supported")
+        state = torch.load(checkpoint, map_location="cpu", weights_only=False)
+        if state["settings"] != settings:
+            raise ValueError(f"{checkpoint} belongs to a run with other settings")
+        model.load_state_dict(state["model"])
+        head.load_state_dict(state["head"])
+        opt.load_state_dict(state["opt"])
+        sched.load_state_dict(state["sched"])
+        batches, log = state["batches"], state["log"]
+        rng.setstate(state["rng"])
+        torch.set_rng_state(state["torch_rng"])
+        print(f"resumed {checkpoint} at step {len(log)}")
+    stop = stop or steps
+    for step in range(len(log), stop):
         start = time.perf_counter()
         frozen = lr_scales(step, steps)[1] == 0
         model.requires_grad_(not frozen)
@@ -120,8 +143,18 @@ def fit(model, tf, items, hard_negative_weight, steps, seed=0, precision="fp32",
             getattr(torch, dev.type).synchronize()
         log.append({"phase": "head" if frozen else "full", "arcface": arc.item(), "batch_hard": bh.item(),
                     "seconds": time.perf_counter() - start})
-        if (step + 1) % log_every == 0 or step + 1 == steps:
-            print(f"step {step + 1}/{steps} {log[-1]['phase']} arcface {arc.item():.4f} batch_hard {bh.item():.4f}")
+        if on_step:
+            log[-1].update(on_step(step + 1, model) or {})
+            model.train()
+        if (step + 1) % log_every == 0 or step + 1 == stop:
+            print(f"step {step + 1}/{steps} {log[-1]['phase']} arcface {arc.item():.4f} batch_hard {bh.item():.4f}", flush=True)
+        if checkpoint and ((step + 1) % checkpoint_every == 0 or step + 1 == stop):
+            checkpoint.parent.mkdir(parents=True, exist_ok=True)
+            part = checkpoint.with_suffix(".part")
+            torch.save({"settings": settings, "model": model.state_dict(), "head": head.state_dict(), "opt": opt.state_dict(),
+                        "sched": sched.state_dict(), "batches": batches, "log": log, "rng": rng.getstate(),
+                        "torch_rng": torch.get_rng_state()}, part)
+            part.replace(checkpoint)  # atomic, so a crash while saving keeps the last good state
     return log
 
 
@@ -164,7 +197,7 @@ def main(config, run):
     if arm not in RUNS:
         sys.exit(f"unknown run {run}")
     if name != "petface" and t["steps"] > SMOKE_STEPS:
-        sys.exit(f"full fine-tunes are reserved for PetFace; set train.steps to at most {SMOKE_STEPS}")
+        sys.exit(f"set train.steps to at most {SMOKE_STEPS}; full DogFaceNet training goes through pawmatch.study")
     out = cfg["cache_dir"] / "ckpt" / f"{run}.pt"
     if name == "petface" and out.exists():
         sys.exit(f"{out} exists; each PetFace run is used once (decisions.md)")

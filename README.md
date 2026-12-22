@@ -8,7 +8,7 @@ PawMatch takes a photo of a found dog and ranks the most likely lost dogs, with 
 
 **Working today:** a trained dog-head detector, DINOv2 embeddings, a FastAPI matching service, and an exact top-100 scorer in C++ (SIMD) and CUDA.
 
-**Not done yet:** re-identification training on PetFace. Every re-identification number so far is a DogFaceNet development run, kept in `results/dev/` and not reported here.
+**Not done yet:** the re-identification training study below, and training on PetFace. Every re-identification number so far is a DogFaceNet development run, kept in `results/dev/` and not reported here.
 
 ## How it works
 
@@ -65,6 +65,16 @@ curl -F photo=@docs/images/dogfacenet/match_query.jpg localhost:8000/match
 ```
 
 Dog 0 is the right dog. The response is shortened and rounded; the full one, and how it was recorded, is in [docs/match_example.json](docs/match_example.json). One example shows what the service returns, not how often it is right. Photos: DogFaceNet, CC BY 4.0, Guillaume Mougeot, [doi:10.5281/zenodo.12578449](https://doi.org/10.5281/zenodo.12578449).
+
+## Does fine-tuning beat the frozen model?
+
+A controlled study on DogFaceNet: a frozen DINOv2 baseline against an ArcFace fine-tune, with and without batch-hard mining. Learning rate and step count are chosen on validation dogs, each fine-tune runs with three seeds, and the test set is locked and opened once.
+
+<!-- study:start -->
+Not run yet. The protocol is fixed in `decisions.md` and `configs/dogfacenet_train.toml`.
+<!-- study:end -->
+
+Building the split turned up nine dogs that DogFaceNet files under two different IDs, with the same photos in both. In the earlier development split, seven of those pairs sat on two sides of a split, three of them across train and test. `splits/dogfacenet_aliases.json` merges them before the new split is drawn, and `scripts/find_duplicate_dogs.py` finds the candidates.
 
 ## Re-identification on PetFace
 
@@ -126,7 +136,7 @@ Permission was received by email from the PetFace authors on October 14, 2026; D
 
 On DogFaceNet development data, vecstore's brute-force search measured faster than FAISS `IndexFlatIP`, with both pinned to one thread. vecstore calls NumPy, and this NumPy build runs its matrix-vector product in Apple Accelerate, while FAISS uses its own SIMD loop. The win belongs to Accelerate, not to vecstore's code, and it is not claimed as a project result.
 
-`make readme` generates the tables above from `results/*.json`. DogFaceNet runs used to build and test the pipeline are written to `results/dev/` and never appear here; `tests/test_report.py` enforces that.
+`make readme` generates the tables above from `results/*.json`. DogFaceNet runs used to build and test the pipeline are written to `results/dev/` and never appear here, unlike the pre-registered study above; `tests/test_report.py` enforces that.
 
 ## Running
 
@@ -135,6 +145,7 @@ make data        # build, check, and freeze the identity-disjoint split
 make embed       # cache embeddings, corrupted test sets, and patch features
 make eval        # Milestone 1 metrics with bootstrap intervals
 make train       # fine-tune (smoke steps only outside PetFace)
+make study       # DogFaceNet training study; resumes if interrupted (STAGE=estimate for hours)
 make rerank-head # cross-attention rerank head (20-step cap outside PetFace)
 make retrieve    # Milestone 2: stage 1, rerank, open set, corruptions, significance
 make detect      # face detector timing and detection failure on the corruption set

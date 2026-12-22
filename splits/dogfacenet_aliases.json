@@ -1,0 +1,15 @@
+{
+ "what": "DogFaceNet folders that hold photos of the same dog under two ids. Every group shares at least one photo, cropped slightly differently.",
+ "how": "Candidates from scripts/find_duplicate_dogs.py, then checked by eye on 2026-12-22.",
+ "same_dog": [
+  ["92", "1395"],
+  ["101", "818"],
+  ["150", "1182"],
+  ["189", "210"],
+  ["278", "959"],
+  ["342", "877"],
+  ["369", "1378"],
+  ["451", "1381"],
+  ["463", "824"]
+ ]
+}
