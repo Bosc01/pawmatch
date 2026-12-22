@@ -71,7 +71,15 @@ Dog 0 is the right dog. The response is shortened and rounded; the full one, and
 A controlled study on DogFaceNet: a frozen DINOv2 baseline against an ArcFace fine-tune, with and without batch-hard mining. Learning rate and step count are chosen on validation dogs, each fine-tune runs with three seeds, and the test set is locked and opened once.
 
 <!-- study:start -->
-Not run yet. The protocol is fixed in `decisions.md` and `configs/dogfacenet_train.toml`.
+Rank-1 on the locked test set: frozen 81.09%, arcface 93.84% (above frozen), arcface_bh 93.92% (above frozen).
+
+1,343 queries over 277 dogs, none seen in training or validation. Fine-tuned rows are the mean of 3 seeds, with 95% bootstrap intervals over dogs. Both fine-tunes use 800 steps and backbone learning rate 3e-05, chosen on validation. Apple M5, 24 GB RAM.
+
+| Model | Rank-1 | Rank-5 | mAP | Open-set rank-1 | TAR at 1% target FAR |
+|---|---|---|---|---|---|
+| Frozen DINOv2 ViT-S/14 | 81.09% (76.45 to 85.33) | 92.78% (89.29 to 95.75) | 83.11% (80.65 to 85.20) | 84.98% (79.71 to 90.03) | 78.59% (72.88 to 84.84) |
+| ArcFace fine-tune | 93.84% (91.56 to 95.94), seed SD 0.35 | 98.49% (97.68 to 99.16), seed SD 0.11 | 94.42% (93.11 to 95.61), seed SD 0.05 | 94.61% (91.80 to 97.30), seed SD 0.36 | 96.41% (94.56 to 98.03), seed SD 0.24 |
+| ArcFace + batch-hard mining | 93.92% (91.53 to 96.04), seed SD 0.26 | 98.66% (97.88 to 99.31), seed SD 0.13 | 94.49% (93.17 to 95.66), seed SD 0.03 | 94.80% (92.03 to 97.43), seed SD 0.41 | 96.45% (94.61 to 98.05), seed SD 0.16 |
 <!-- study:end -->
 
 Building the split turned up nine dogs that DogFaceNet files under two different IDs, with the same photos in both. In the earlier development split, seven of those pairs sat on two sides of a split, three of them across train and test. `splits/dogfacenet_aliases.json` merges them before the new split is drawn, and `scripts/find_duplicate_dogs.py` finds the candidates.

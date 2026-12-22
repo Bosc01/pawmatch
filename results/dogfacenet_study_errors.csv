@@ -1,0 +1,21 @@
+n,query,matched,right,matched_score,right_score,cause
+1,data/dogfacenet/after_4_bis/1219/1219.5.jpg,data/dogfacenet/after_4_bis/891/891.0.jpg,data/dogfacenet/after_4_bis/1219/1219.1.jpg,0.504,0.4576,angle
+2,data/dogfacenet/after_4_bis/1341/1341.0.jpg,data/dogfacenet/after_4_bis/59/59.1.jpg,data/dogfacenet/after_4_bis/1341/1341.3.jpg,0.6208,0.5511,similar dog
+3,data/dogfacenet/after_4_bis/167/167.9.jpg,data/dogfacenet/after_4_bis/1149/1149.2.jpg,data/dogfacenet/after_4_bis/167/167.7.jpg,0.5872,0.5189,similar dog
+4,data/dogfacenet/after_4_bis/186/186.1.jpg,data/dogfacenet/after_4_bis/210/210.6.jpg,data/dogfacenet/after_4_bis/186/186.15.jpg,0.4501,0.4276,crop
+5,data/dogfacenet/after_4_bis/186/186.6.jpg,data/dogfacenet/after_4_bis/210/210.6.jpg,data/dogfacenet/after_4_bis/186/186.15.jpg,0.4929,0.4213,angle
+6,data/dogfacenet/after_4_bis/194/194.3.jpg,data/dogfacenet/after_4_bis/225/225.4.jpg,data/dogfacenet/after_4_bis/194/194.7.jpg,0.5417,0.4777,angle
+7,data/dogfacenet/after_4_bis/213/213.6.jpg,data/dogfacenet/after_4_bis/365/365.1.jpg,data/dogfacenet/after_4_bis/213/213.1.jpg,0.8889,0.8411,similar dog
+8,data/dogfacenet/after_4_bis/261/261.4.jpg,data/dogfacenet/after_4_bis/874/874.2.jpg,data/dogfacenet/after_4_bis/261/261.1.jpg,0.6894,0.5794,similar dog
+9,data/dogfacenet/after_4_bis/322/322.0.jpg,data/dogfacenet/after_4_bis/367/367.4.jpg,data/dogfacenet/after_4_bis/322/322.1.jpg,0.546,0.3308,angle
+10,data/dogfacenet/after_4_bis/322/322.7.jpg,data/dogfacenet/after_4_bis/59/59.1.jpg,data/dogfacenet/after_4_bis/322/322.1.jpg,0.5516,0.5121,similar dog
+11,data/dogfacenet/after_4_bis/444/444.6.jpg,data/dogfacenet/after_4_bis/4/4.2.jpg,data/dogfacenet/after_4_bis/444/444.0.jpg,0.4899,0.4604,angle
+12,data/dogfacenet/after_4_bis/448/448.20.jpg,data/dogfacenet/after_4_bis/80/80.5.jpg,data/dogfacenet/after_4_bis/448/448.4.jpg,0.5902,0.1509,other
+13,data/dogfacenet/after_4_bis/448/448.6.jpg,data/dogfacenet/after_4_bis/827/827.1.jpg,data/dogfacenet/after_4_bis/448/448.4.jpg,0.5334,0.3358,angle
+14,data/dogfacenet/after_4_bis/463/463.10.jpg,data/dogfacenet/after_4_bis/1161/1161.0.jpg,data/dogfacenet/after_4_bis/824/824.3.jpg,0.6317,0.5644,angle
+15,data/dogfacenet/after_4_bis/744/744.0.jpg,data/dogfacenet/after_4_bis/1120/1120.4.jpg,data/dogfacenet/after_4_bis/744/744.3.jpg,0.5595,0.5136,similar dog
+16,data/dogfacenet/after_4_bis/759/759.0.jpg,data/dogfacenet/after_4_bis/904/904.0.jpg,data/dogfacenet/after_4_bis/759/759.1.jpg,0.5323,0.3925,lighting
+17,data/dogfacenet/after_4_bis/771/771.4.jpg,data/dogfacenet/after_4_bis/1417/1417.1.jpg,data/dogfacenet/after_4_bis/771/771.1.jpg,0.5458,0.3915,lighting
+18,data/dogfacenet/after_4_bis/777/777.0.jpg,data/dogfacenet/after_4_bis/1082/1082.2.jpg,data/dogfacenet/after_4_bis/777/777.1.jpg,0.6584,0.6293,similar dog
+19,data/dogfacenet/after_4_bis/834/834.1.jpg,data/dogfacenet/after_4_bis/1002/1002.0.jpg,data/dogfacenet/after_4_bis/834/834.5.jpg,0.5908,0.4415,lighting
+20,data/dogfacenet/after_4_bis/850/850.3.jpg,data/dogfacenet/after_4_bis/188/188.14.jpg,data/dogfacenet/after_4_bis/850/850.0.jpg,0.6262,0.2683,angle
