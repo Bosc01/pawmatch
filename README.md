@@ -8,7 +8,7 @@ PawMatch takes a photo of a found dog and ranks the most likely lost dogs, with 
 
 **Working today:** a trained dog-head detector, DINOv2 embeddings, a FastAPI matching service, and an exact top-100 scorer in C++ (SIMD) and CUDA.
 
-**Not done yet:** the re-identification training study below, and training on PetFace. Every re-identification number so far is a DogFaceNet development run, kept in `results/dev/` and not reported here.
+**Not done yet:** training on PetFace, and serving the fine-tuned weights. The service still uses frozen DINOv2. The study below is the only re-identification result reported here; earlier DogFaceNet development runs are in `results/dev/`.
 
 ## How it works
 
@@ -81,6 +81,8 @@ Rank-1 on the locked test set: frozen 81.09%, arcface 93.84% (above frozen), arc
 | ArcFace fine-tune | 93.84% (91.56 to 95.94), seed SD 0.35 | 98.49% (97.68 to 99.16), seed SD 0.11 | 94.42% (93.11 to 95.61), seed SD 0.05 | 94.61% (91.80 to 97.30), seed SD 0.36 | 96.41% (94.56 to 98.03), seed SD 0.24 |
 | ArcFace + batch-hard mining | 93.92% (91.53 to 96.04), seed SD 0.26 | 98.66% (97.88 to 99.31), seed SD 0.13 | 94.49% (93.17 to 95.66), seed SD 0.03 | 94.80% (92.03 to 97.43), seed SD 0.41 | 96.45% (94.61 to 98.05), seed SD 0.16 |
 <!-- study:end -->
+
+Batch-hard mining was not significantly better than plain ArcFace on any of the five metrics. DogFaceNet photos are tight face crops, not lost-dog reports, so these numbers do not predict accuracy on real found-dog photos.
 
 Building the split turned up nine dogs that DogFaceNet files under two different IDs, with the same photos in both. In the earlier development split, seven of those pairs sat on two sides of a split, three of them across train and test. `splits/dogfacenet_aliases.json` merges them before the new split is drawn, and `scripts/find_duplicate_dogs.py` finds the candidates.
 
