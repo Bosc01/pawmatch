@@ -2,6 +2,7 @@
 import builtins
 import io
 import json
+import statistics
 from pathlib import Path
 
 from pawmatch import report
@@ -47,3 +48,32 @@ def test_external_figures_are_never_offered_as_results(tmp_path):
 def test_vecstore_numbers_are_never_offered_as_results(tmp_path):
     (tmp_path / "m2_ann.json").write_text(json.dumps({"vecstore": {"brute_force": {"p50_ms": 0.068}}, "flat_ms": 0.141}))
     assert report.facts(tmp_path) == ["m2_ann.json: flat_ms = 0.141"]
+
+
+def test_detector_table_reads_only_reportable_results():
+    root = Path(__file__).resolve().parent.parent / "results"
+    results = report.load_results(root)
+    table = report.detector_table(results)
+    trained = results["detection_oxford_trained.json"]["half_b_result"]
+    assert f"{100 * trained['recall_at_iou50']['value']:.2f}%" in table
+    assert f"{100 * trained['baseline_owlvit_half_b']['value']:.2f}%" in table
+    assert report.detector_table({}) == "No detector results yet."
+
+
+def test_cuda_table_comes_from_its_json_and_medians_match_the_raw_runs():
+    r = json.loads(Path("results/cuda.json").read_text())
+    for s in r["summary"]:
+        runs = [x for x in r["raw_runs"] if (x["gallery"], x["version"]) == (s["gallery"], s["version"])]
+        assert len(runs) == r["runs"]
+        for p in ("p50_us", "p99_us"):
+            assert s[p] == statistics.median(x[p] for x in runs)
+    table = report.cuda_table({"cuda.json": r})
+    assert "| 100,000 | CUDA, with transfers | 827.8 | 854.2 |" in table
+    assert report.cuda_table({}) == "No CUDA benchmark yet."
+
+
+def test_readme_tables_are_current(tmp_path):
+    copy = tmp_path / "README.md"
+    copy.write_text(Path("README.md").read_text())
+    report.readme(copy)
+    assert copy.read_text() == Path("README.md").read_text(), "run make readme"

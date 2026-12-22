@@ -1,0 +1,363 @@
+{
+ "source": "Copied from the raw run table in results/cuda.md; nothing was measured again. Medians are recomputed from the runs.",
+ "run_date_utc": "2026-10-28",
+ "gpu": "Tesla T4 (15,360 MiB)",
+ "cpu": "2.00GHz Intel Xeon on a shared Colab VM (2 vCPUs)",
+ "cuda": "13.0",
+ "k": 100,
+ "timed_queries": 1000,
+ "warmup_queries": 1000,
+ "runs": 5,
+ "batch": 1,
+ "cpu_threads": 1,
+ "gallery_rows": {
+  "10000": {
+   "real": 7013,
+   "synthetic": 2987
+  },
+  "100000": {
+   "real": 7013,
+   "synthetic": 92987
+  }
+ },
+ "exactness": {
+  "reference": "v5_ilp, AVX2 build",
+  "queries": 1000,
+  "queries_that_differ": {
+   "10000": 0,
+   "100000": 0
+  }
+ },
+ "summary": [
+  {
+   "gallery": 10000,
+   "version": "v0_naive",
+   "p50_us": 4716.716,
+   "p99_us": 5499.053
+  },
+  {
+   "gallery": 10000,
+   "version": "v5_ilp",
+   "p50_us": 683.837,
+   "p99_us": 929.81
+  },
+  {
+   "gallery": 10000,
+   "version": "cuda_with_transfer",
+   "p50_us": 197.685,
+   "p99_us": 220.955
+  },
+  {
+   "gallery": 10000,
+   "version": "cuda_kernel_only",
+   "p50_us": 171.136,
+   "p99_us": 181.856
+  },
+  {
+   "gallery": 100000,
+   "version": "v0_naive",
+   "p50_us": 47587.608,
+   "p99_us": 53777.049
+  },
+  {
+   "gallery": 100000,
+   "version": "v5_ilp",
+   "p50_us": 13385.613,
+   "p99_us": 17862.24
+  },
+  {
+   "gallery": 100000,
+   "version": "cuda_with_transfer",
+   "p50_us": 827.819,
+   "p99_us": 854.246
+  },
+  {
+   "gallery": 100000,
+   "version": "cuda_kernel_only",
+   "p50_us": 806.88,
+   "p99_us": 822.272
+  }
+ ],
+ "raw_runs": [
+  {
+   "run": 0,
+   "gallery": 10000,
+   "version": "v0_naive",
+   "p50_us": 4763.14,
+   "p99_us": 5577.724
+  },
+  {
+   "run": 0,
+   "gallery": 10000,
+   "version": "v5_ilp",
+   "p50_us": 706.071,
+   "p99_us": 992.244
+  },
+  {
+   "run": 0,
+   "gallery": 10000,
+   "version": "cuda_with_transfer",
+   "p50_us": 203.503,
+   "p99_us": 220.955
+  },
+  {
+   "run": 0,
+   "gallery": 10000,
+   "version": "cuda_kernel_only",
+   "p50_us": 171.648,
+   "p99_us": 182.272
+  },
+  {
+   "run": 0,
+   "gallery": 100000,
+   "version": "v0_naive",
+   "p50_us": 47665.666,
+   "p99_us": 53385.615
+  },
+  {
+   "run": 0,
+   "gallery": 100000,
+   "version": "v5_ilp",
+   "p50_us": 13385.613,
+   "p99_us": 17862.24
+  },
+  {
+   "run": 0,
+   "gallery": 100000,
+   "version": "cuda_with_transfer",
+   "p50_us": 828.176,
+   "p99_us": 853.142
+  },
+  {
+   "run": 0,
+   "gallery": 100000,
+   "version": "cuda_kernel_only",
+   "p50_us": 809.28,
+   "p99_us": 822.528
+  },
+  {
+   "run": 1,
+   "gallery": 10000,
+   "version": "v0_naive",
+   "p50_us": 4761.839,
+   "p99_us": 5490.267
+  },
+  {
+   "run": 1,
+   "gallery": 10000,
+   "version": "v5_ilp",
+   "p50_us": 712.41,
+   "p99_us": 929.81
+  },
+  {
+   "run": 1,
+   "gallery": 10000,
+   "version": "cuda_with_transfer",
+   "p50_us": 206.809,
+   "p99_us": 227.014
+  },
+  {
+   "run": 1,
+   "gallery": 10000,
+   "version": "cuda_kernel_only",
+   "p50_us": 170.72,
+   "p99_us": 180.768
+  },
+  {
+   "run": 1,
+   "gallery": 100000,
+   "version": "v0_naive",
+   "p50_us": 47701.268,
+   "p99_us": 54038.113
+  },
+  {
+   "run": 1,
+   "gallery": 100000,
+   "version": "v5_ilp",
+   "p50_us": 13494.31,
+   "p99_us": 17993.419
+  },
+  {
+   "run": 1,
+   "gallery": 100000,
+   "version": "cuda_with_transfer",
+   "p50_us": 827.819,
+   "p99_us": 857.188
+  },
+  {
+   "run": 1,
+   "gallery": 100000,
+   "version": "cuda_kernel_only",
+   "p50_us": 806.88,
+   "p99_us": 819.2
+  },
+  {
+   "run": 2,
+   "gallery": 10000,
+   "version": "v0_naive",
+   "p50_us": 4707.115,
+   "p99_us": 5267.555
+  },
+  {
+   "run": 2,
+   "gallery": 10000,
+   "version": "v5_ilp",
+   "p50_us": 683.837,
+   "p99_us": 926.761
+  },
+  {
+   "run": 2,
+   "gallery": 10000,
+   "version": "cuda_with_transfer",
+   "p50_us": 197.685,
+   "p99_us": 212.898
+  },
+  {
+   "run": 2,
+   "gallery": 10000,
+   "version": "cuda_kernel_only",
+   "p50_us": 171.136,
+   "p99_us": 181.856
+  },
+  {
+   "run": 2,
+   "gallery": 100000,
+   "version": "v0_naive",
+   "p50_us": 47587.608,
+   "p99_us": 53777.049
+  },
+  {
+   "run": 2,
+   "gallery": 100000,
+   "version": "v5_ilp",
+   "p50_us": 13448.214,
+   "p99_us": 18884.407
+  },
+  {
+   "run": 2,
+   "gallery": 100000,
+   "version": "cuda_with_transfer",
+   "p50_us": 826.884,
+   "p99_us": 854.246
+  },
+  {
+   "run": 2,
+   "gallery": 100000,
+   "version": "cuda_kernel_only",
+   "p50_us": 806.08,
+   "p99_us": 822.272
+  },
+  {
+   "run": 3,
+   "gallery": 10000,
+   "version": "v0_naive",
+   "p50_us": 4702.024,
+   "p99_us": 5499.053
+  },
+  {
+   "run": 3,
+   "gallery": 10000,
+   "version": "v5_ilp",
+   "p50_us": 664.775,
+   "p99_us": 976.912
+  },
+  {
+   "run": 3,
+   "gallery": 10000,
+   "version": "cuda_with_transfer",
+   "p50_us": 192.81,
+   "p99_us": 247.965
+  },
+  {
+   "run": 3,
+   "gallery": 10000,
+   "version": "cuda_kernel_only",
+   "p50_us": 171.136,
+   "p99_us": 183.072
+  },
+  {
+   "run": 3,
+   "gallery": 100000,
+   "version": "v0_naive",
+   "p50_us": 47575.119,
+   "p99_us": 54036.301
+  },
+  {
+   "run": 3,
+   "gallery": 100000,
+   "version": "v5_ilp",
+   "p50_us": 13327.026,
+   "p99_us": 17507.598
+  },
+  {
+   "run": 3,
+   "gallery": 100000,
+   "version": "cuda_with_transfer",
+   "p50_us": 827.507,
+   "p99_us": 866.46
+  },
+  {
+   "run": 3,
+   "gallery": 100000,
+   "version": "cuda_kernel_only",
+   "p50_us": 803.296,
+   "p99_us": 819.648
+  },
+  {
+   "run": 4,
+   "gallery": 10000,
+   "version": "v0_naive",
+   "p50_us": 4716.716,
+   "p99_us": 6204.687
+  },
+  {
+   "run": 4,
+   "gallery": 10000,
+   "version": "v5_ilp",
+   "p50_us": 660.129,
+   "p99_us": 929.685
+  },
+  {
+   "run": 4,
+   "gallery": 10000,
+   "version": "cuda_with_transfer",
+   "p50_us": 191.021,
+   "p99_us": 211.494
+  },
+  {
+   "run": 4,
+   "gallery": 10000,
+   "version": "cuda_kernel_only",
+   "p50_us": 171.104,
+   "p99_us": 180.512
+  },
+  {
+   "run": 4,
+   "gallery": 100000,
+   "version": "v0_naive",
+   "p50_us": 47088.012,
+   "p99_us": 52384.341
+  },
+  {
+   "run": 4,
+   "gallery": 100000,
+   "version": "v5_ilp",
+   "p50_us": 13088.548,
+   "p99_us": 17579.435
+  },
+  {
+   "run": 4,
+   "gallery": 100000,
+   "version": "cuda_with_transfer",
+   "p50_us": 828.958,
+   "p99_us": 852.306
+  },
+  {
+   "run": 4,
+   "gallery": 100000,
+   "version": "cuda_kernel_only",
+   "p50_us": 806.912,
+   "p99_us": 823.296
+  }
+ ]
+}

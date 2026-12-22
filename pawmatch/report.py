@@ -47,6 +47,45 @@ def m4_table(results):
     return "\n".join(lines)
 
 
+def detector_table(results):
+    trained, quant = results.get("detection_oxford_trained.json"), results.get("quantization.json")
+    if not (trained and quant):
+        return "No detector results yet."
+    half_b, recall, latency = trained["half_b_result"], quant["recall"]["half_b"], quant["latency"]
+    return "\n".join([
+        f"Dog-head detection on {recall['n']:,} held-out Oxford-IIIT Pet photos, recall at IoU 0.5 with 95% bootstrap "
+        f"intervals. Latency is p50 at batch 1 on the CPU ({quant['hardware']}), measured only for the trained detector.", "",
+        "| Detector | Recall at IoU 0.5 | Size (MB) | p50 latency (ms) |", "|---|---|---|---|",
+        f"| OWL-ViT, zero-shot baseline | {_pct(half_b['baseline_owlvit_half_b'])} | | |",
+        f"| Faster R-CNN, trained here | {_pct(half_b['recall_at_iou50'])} | {quant['size_mb']['fp32']:.1f} | "
+        f"{latency['fp32']['p50_ms']:.1f} |",
+        f"| Faster R-CNN, int8 | {_pct(recall['int8']['recall_at_iou50'])} | {quant['size_mb']['int8']:.1f} | "
+        f"{latency['int8']['p50_ms']:.1f} |"])
+
+
+CUDA_VERSIONS = {"v0_naive": "CPU scalar", "v5_ilp": "CPU AVX2", "cuda_with_transfer": "CUDA, with transfers",
+                 "cuda_kernel_only": "CUDA, kernel only"}
+
+
+def cuda_table(results):
+    r = results.get("cuda.json")
+    if not r:
+        return "No CUDA benchmark yet."
+    exact = r["exactness"]
+    differ = " and ".join(f"{n} of {exact['queries']:,} queries at {int(size):,} rows"
+                          for size, n in exact["queries_that_differ"].items())
+    rows = ", ".join(f"{int(size):,} rows: {g['real']:,} real and {g['synthetic']:,} synthetic"
+                     for size, g in r["gallery_rows"].items())
+    lines = [f"{r['gpu']}, against one thread of a {r['cpu']}, top {r['k']}, one query at a time. Each figure is the "
+             f"median across {r['runs']} runs of that run's percentile over {r['timed_queries']:,} queries. Gallery "
+             f"{rows}. The CUDA top {r['k']} differs from the AVX2 version, compared bit for bit, on {differ}. The CPU "
+             f"is shared, so its timings do not compare with the Apple M5 table above.", "",
+             "| Gallery | Version | p50 (us) | p99 (us) |", "|---|---|---|---|"]
+    lines += [f"| {s['gallery']:,} | {CUDA_VERSIONS[s['version']]} | {s['p50_us']:,.1f} | {s['p99_us']:,.1f} |"
+              for s in r["summary"]]
+    return "\n".join(lines)
+
+
 def problem(results):
     e = results.get("external.json")
     if not e:
@@ -59,7 +98,7 @@ def problem(results):
             f"Med Assoc 2009). Sources and caveats are in `results/external.json`.")
 
 
-SECTIONS = {"problem": problem, "m1": m1_table, "m4": m4_table}
+SECTIONS = {"problem": problem, "m1": m1_table, "detector": detector_table, "m4": m4_table, "cuda": cuda_table}
 EXTERNAL = "external.json"  # sourced outside figures: shown in the README, never offered as project results
 
 

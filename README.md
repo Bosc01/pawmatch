@@ -4,9 +4,69 @@
 US shelters and rescues took in an estimated 5.8 million dogs and cats in 2025 and returned 638,000 of them to their owners (Shelter Animals Count, 2025 Annual Data Report). In a 2009 study of 53 shelters, microchipped stray dogs went home 52.2% of the time, against 21.9% for all stray dogs (Lord et al., J Am Vet Med Assoc 2009). Sources and caveats are in `results/external.json`.
 <!-- problem:end -->
 
-Open-set dog re-identification for lost-pet reunification. Work in progress: the pipeline runs, and no PetFace results exist yet.
+PawMatch takes a photo of a found dog and ranks the most likely lost dogs, with a confidence label on the top match. It is open-set: the right dog may not be in the gallery at all.
 
-## Results
+**Working today:** a trained dog-head detector, DINOv2 embeddings, a FastAPI matching service, and an exact top-100 scorer in C++ (SIMD) and CUDA.
+
+**Not done yet:** re-identification training on PetFace. Every re-identification number so far is a DogFaceNet development run, kept in `results/dev/` and not reported here.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Found-dog photo] --> B[Dog-head detector<br/>Faster R-CNN]
+    B --> C[Square crop<br/>or whole photo]
+    C --> D[DINOv2 ViT-S/14<br/>embedding]
+    D --> E[Exact search<br/>over the gallery]
+    E --> F[Ranked dogs and a<br/>confidence label]
+```
+
+The demo service returns the top five and searches its 279-dog gallery with NumPy. The exact top-100 scorers in C++ and CUDA are built and benchmarked separately, below, and are not wired into the service yet.
+
+## Dog-head detector
+
+<!-- detector:start -->
+Dog-head detection on 1,245 held-out Oxford-IIIT Pet photos, recall at IoU 0.5 with 95% bootstrap intervals. Latency is p50 at batch 1 on the CPU (Apple M5, 24 GB RAM), measured only for the trained detector.
+
+| Detector | Recall at IoU 0.5 | Size (MB) | p50 latency (ms) |
+|---|---|---|---|
+| OWL-ViT, zero-shot baseline | 31.00% (28.59 to 33.50) | | |
+| Faster R-CNN, trained here | 98.15% (97.35 to 98.88) | 76.0 | 222.4 |
+| Faster R-CNN, int8 | 97.59% (96.79 to 98.40) | 21.0 | 97.4 |
+<!-- detector:end -->
+
+The detector trains and tests on Oxford-IIIT Pet photos, so this is in-distribution recall. Transfer to real found-dog photos is not measured. Method and every run: [results/quantization.md](results/quantization.md).
+
+## One match, end to end
+
+The first query photo in the DogFaceNet test split, taken in order and not picked for its result:
+
+| Query photo | Top match in the gallery |
+|---|---|
+| ![Query photo of a dog's face](docs/images/dogfacenet/match_query.jpg) | ![Gallery photo of the same dog](docs/images/dogfacenet/match_top1.jpg) |
+
+```bash
+make serve
+curl -F photo=@docs/images/dogfacenet/match_query.jpg localhost:8000/match
+```
+
+```json
+{
+  "matches": [
+    {"rank": 1, "dog_id": "0", "score": 0.8688, "image_url": "/gallery/0.jpg"},
+    {"rank": 2, "dog_id": "810", "score": 0.5898, "image_url": "/gallery/810.jpg"},
+    {"rank": 3, "dog_id": "1189", "score": 0.4537, "image_url": "/gallery/1189.jpg"}
+  ],
+  "confidence": "confident_match",
+  "confidence_threshold": 0.7969,
+  "operating_point": {"gallery_far": 0.1, "gallery_size": 279},
+  "face": {"route": "whole_photo_box_covers_most", "score": 0.9999}
+}
+```
+
+Dog 0 is the right dog. The response is shortened and rounded; the full one, and how it was recorded, is in [docs/match_example.json](docs/match_example.json). One example shows what the service returns, not how often it is right. Photos: DogFaceNet, CC BY 4.0, Guillaume Mougeot, [doi:10.5281/zenodo.12578449](https://doi.org/10.5281/zenodo.12578449).
+
+## Re-identification on PetFace
 
 <!-- m1:start -->
 No PetFace results yet.
@@ -39,6 +99,25 @@ Apple M5, 24 GB RAM, 1 thread, top 100, one query at a time. Each figure is the 
 | 50,000 | v5_ilp | 1802.5 | 3171.9 | 6640.3 | 0 |
 <!-- m4:end -->
 
+### CUDA
+
+<!-- cuda:start -->
+Tesla T4 (15,360 MiB), against one thread of a 2.00GHz Intel Xeon on a shared Colab VM (2 vCPUs), top 100, one query at a time. Each figure is the median across 5 runs of that run's percentile over 1,000 queries. Gallery 10,000 rows: 7,013 real and 2,987 synthetic, 100,000 rows: 7,013 real and 92,987 synthetic. The CUDA top 100 differs from the AVX2 version, compared bit for bit, on 0 of 1,000 queries at 10,000 rows and 0 of 1,000 queries at 100,000 rows. The CPU is shared, so its timings do not compare with the Apple M5 table above.
+
+| Gallery | Version | p50 (us) | p99 (us) |
+|---|---|---|---|
+| 10,000 | CPU scalar | 4,716.7 | 5,499.1 |
+| 10,000 | CPU AVX2 | 683.8 | 929.8 |
+| 10,000 | CUDA, with transfers | 197.7 | 221.0 |
+| 10,000 | CUDA, kernel only | 171.1 | 181.9 |
+| 100,000 | CPU scalar | 47,587.6 | 53,777.0 |
+| 100,000 | CPU AVX2 | 13,385.6 | 17,862.2 |
+| 100,000 | CUDA, with transfers | 827.8 | 854.2 |
+| 100,000 | CUDA, kernel only | 806.9 | 822.3 |
+<!-- cuda:end -->
+
+Every run, the hardware, and the exact commands: [results/cuda.md](results/cuda.md).
+
 ## PetFace terms
 
 Permission was received by email from the PetFace authors on October 14, 2026; DATA.md paraphrases the terms. Non-commercial use only: every model trained on PetFace, including its checkpoints, is for non-commercial use only and is marked so in its metadata. Commercial use is defined broadly. It includes indirect revenue, subscriptions, advertising, and anything offered by or for a for-profit company. No redistribution, and nothing that amounts to it: no PetFace images, embeddings, or checkpoints are in this repository, and a test enforces it. PetFace sample images never appear in this README or the docs. When PetFace runs on a rented GPU machine, that machine stays private, and `scripts/cloud_finetune.sh` deletes the PetFace data from it after the run. With a PetFace gallery, the demo service returns IDs and scores only; any images shown come from DogFaceNet.
@@ -67,6 +146,10 @@ make test        # Python tests
 ```
 
 Every Python target reads `CONFIG`, which defaults to `configs/dogfacenet.toml`. Use `CONFIG=configs/petface.toml` for PetFace.
+
+## License
+
+The code is under the [MIT license](LICENSE). The license does not cover data or trained models: DogFaceNet is CC BY 4.0, Oxford-IIIT Pet is CC BY-SA 4.0, and PetFace, with any model trained on it, is for non-commercial use only. See [DATA.md](DATA.md).
 
 ## Plan, data, and decisions
 
