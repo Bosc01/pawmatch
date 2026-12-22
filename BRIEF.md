@@ -31,7 +31,7 @@ Amendments to the original plan are marked **Amended**.
 
 ### Milestone 0: data access (done; waiting for the PetFace download link)
 
-PetFace (ECCV 2024, arXiv 2407.13555): the dog subset has 46,755 individuals and 168,348 images. Access is by request form only, the terms are non-commercial research only, and no images are committed or redistributed. DogFaceNet (CC BY 4.0) is a secondary dataset, used only to build and test the pipeline and for a later cross-dataset evaluation, with nothing tuned on it.
+PetFace (ECCV 2024, arXiv 2407.13555): the dog subset has 46,755 individuals and 168,348 images. Access is by request form only, the terms are non-commercial research only, and no images are committed or redistributed. DogFaceNet (CC BY 4.0) is a secondary dataset, used to build and test the pipeline and for a later cross-dataset evaluation. **Amended 2026-12-22:** it also hosts the training study in decisions.md.
 
 ### Milestone 1: embeddings and baselines (pipeline built on DogFaceNet; PetFace pending)
 
@@ -68,7 +68,7 @@ A FastAPI service in this repo, `POST /match`, takes a photo and an optional des
 
 ## Training decisions
 
-- **Budget:** three PetFace fine-tunes. (a) ArcFace, (b) ArcFace with batch-hard mining, (c) the better of the two by closed-set rank-1 on val_a (arm (a) on an exact tie) with corruption augmentation at probability 0.5. Full fine-tunes run on PetFace only; DogFaceNet allows smoke tests of at most 20 steps.
+- **Budget:** three PetFace fine-tunes. (a) ArcFace, (b) ArcFace with batch-hard mining, (c) the better of the two by closed-set rank-1 on val_a (arm (a) on an exact tie) with corruption augmentation at probability 0.5. DogFaceNet does not count toward this budget. **Amended 2026-12-22:** DogFaceNet also gets one pre-registered training study (`pawmatch.study`, decisions.md) on a new split with a locked test set; every other DogFaceNet run stays a smoke test of at most 20 steps, and nothing for PetFace is chosen from the study.
 - **Head warm-up**, added after a 5-step smoke test lowered rank-1: the first 10% of steps train the ArcFace head on a frozen backbone, then the backbone unfreezes at learning rate 1e-5 against 1e-3 for the head, and both follow one cosine decay. The values come from standard practice, not from DogFaceNet numbers, and are the same for both arms.
 - **Length:** 18,000 steps at batch 64 per PetFace run, about the image count of the paper's 10-epoch recipe, fixed before the first run.
 - **Precision:** bf16 autocast for all three PetFace fine-tunes; embeddings are always fp32.

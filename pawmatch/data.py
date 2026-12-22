@@ -27,7 +27,7 @@ def load_config(path):
     name = cfg["dataset"]["name"]
     # Only PetFace results are reportable. Everything else is development output.
     cfg["results_dir"] = Path("results" if name == "petface" else "results/dev")
-    cfg["cache_dir"] = Path("data/cache") / name
+    cfg["cache_dir"] = Path("data/cache") / cfg["dataset"].get("split", name)
     return cfg
 
 
@@ -69,14 +69,27 @@ def _petface(ds):
     return {s: [(str(images / f), dog_of(f)) for f in files[s]] for s in SPLITS}
 
 
+def _aliases(ds):
+    """{folder name: dog id} for dogs that DogFaceNet files under two ids (DATA.md)."""
+    if "aliases" not in ds:
+        return {}
+    groups = json.loads(Path(ds["aliases"]).read_text())["same_dog"]
+    return {other: ids[0] for ids in groups for other in ids[1:]}
+
+
 def _dogfacenet(ds):
-    """Seeded identity-disjoint 70/10/20 split. The 10% validation dogs are halved."""
-    root = Path(ds["images"])
-    photos = {d.name: sorted(str(p) for p in d.iterdir() if p.suffix.lower() in IMAGE_EXTS)
-              for d in root.iterdir() if d.is_dir()}
+    """Seeded identity-disjoint split, 70/10/20 unless ds["fractions"] gives other
+    (train, validation) shares. The validation dogs are halved. With ds["aliases"],
+    folders that show the same dog are merged before the split, so no dog can sit on
+    both sides of it."""
+    root, alias = Path(ds["images"]), _aliases(ds)
+    photos = defaultdict(list)
+    for d in sorted(d for d in root.iterdir() if d.is_dir()):
+        photos[alias.get(d.name, d.name)] += sorted(str(p) for p in d.iterdir() if p.suffix.lower() in IMAGE_EXTS)
     dogs = sorted(photos)
     random.Random(ds["seed"]).shuffle(dogs)
-    a, b = round(0.7 * len(dogs)), round(0.8 * len(dogs))
+    train, val = ds.get("fractions", (0.7, 0.1))
+    a, b = round(train * len(dogs)), round((train + val) * len(dogs))
     val_a = _half(dogs[a:b], ds["seed"])
     parts = {"train": dogs[:a], "val_a": [d for d in dogs[a:b] if d in val_a],
              "val_b": [d for d in dogs[a:b] if d not in val_a], "test": dogs[b:]}
@@ -101,7 +114,7 @@ def load_splits(cfg, freeze=False):
     splits = LOADERS[ds["name"]](ds)
     check_disjoint(splits)
     sha = hashlib.sha256(json.dumps(splits, sort_keys=True).encode()).hexdigest()
-    frozen = FROZEN_DIR / f"{ds['name']}.json"
+    frozen = FROZEN_DIR / f"{ds.get('split', ds['name'])}.json"
     if freeze and not frozen.exists():
         FROZEN_DIR.mkdir(exist_ok=True)
         dogs = {s: sorted({d for _, d in splits[s]}) for s in SPLITS}

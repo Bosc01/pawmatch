@@ -1,0 +1,24 @@
+# The DogFaceNet training study (decisions.md, 2026-12-22). Every value here was fixed
+# before the first run. configs/dogfacenet.toml stays the smoke config.
+[dataset]
+name = "dogfacenet"
+split = "dogfacenet_v2"  # splits/dogfacenet_v2.json; the old split has been looked at many times
+images = "data/dogfacenet/after_4_bis"
+aliases = "splits/dogfacenet_aliases.json"
+fractions = [0.65, 0.15]  # train and validation shares; the remaining 20% is the locked test set
+seed = 20261222
+
+[protocol]
+seed = 0
+unknown_frac = 0.5
+bootstrap = 1000
+
+[study]
+precision = "bf16"
+max_steps = 1000
+eval_every = 200  # validation checks, and the step counts the selection can choose
+checkpoint_every = 100  # resume points
+lr_backbone = [1e-5, 3e-5, 1e-4]  # the grid; the head stays at train.LR_HEAD
+tune_seed = 0
+final_seeds = [1, 2, 3]
+far = 0.01

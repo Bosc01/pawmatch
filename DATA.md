@@ -111,10 +111,11 @@ Code: https://github.com/GuillaumeMougeot/DogFaceNet (MIT).
 
 ### Use in this project
 
-Pipeline building, tests, and a later cross-dataset evaluation only. No model, hyperparameter, or threshold is tuned on it.
+Pipeline building, tests, a later cross-dataset evaluation, and the training study of 2026-12-22 (decisions.md), which tunes on its own validation dogs only. Nothing for PetFace is tuned on it.
 
 ### Local copy (downloaded 2026-10-08)
 
+- Duplicate dogs: nine pairs of folders hold the same dog under two ids (`splits/dogfacenet_aliases.json`, found 2026-12-22). The `dogfacenet_v2` split merges them. The original `dogfacenet` split does not, and is kept unchanged as the record behind `results/dev/`.
 - File: `DogFaceNet_224resized.zip`, 75,571,850 bytes, MD5 `010c207e202bb499039452aa7363b015` (matches Zenodo).
 - Contents, counted locally: 1,393 dogs, 8,363 JPEG images, 2 to 41 images per dog. No other file types.
 - No breed, sex, or color annotations.

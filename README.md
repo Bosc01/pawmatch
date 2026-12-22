@@ -8,7 +8,7 @@ PawMatch takes a photo of a found dog and ranks the most likely lost dogs, with 
 
 **Working today:** a trained dog-head detector, DINOv2 embeddings, a FastAPI matching service, and an exact top-100 scorer in C++ (SIMD) and CUDA.
 
-**Not done yet:** re-identification training on PetFace. Every re-identification number so far is a DogFaceNet development run, kept in `results/dev/` and not reported here.
+**Not done yet:** training on PetFace, and serving the fine-tuned weights. The service still uses frozen DINOv2. The study below is the only re-identification result reported here; earlier DogFaceNet development runs are in `results/dev/`.
 
 ## How it works
 
@@ -65,6 +65,26 @@ curl -F photo=@docs/images/dogfacenet/match_query.jpg localhost:8000/match
 ```
 
 Dog 0 is the right dog. The response is shortened and rounded; the full one, and how it was recorded, is in [docs/match_example.json](docs/match_example.json). One example shows what the service returns, not how often it is right. Photos: DogFaceNet, CC BY 4.0, Guillaume Mougeot, [doi:10.5281/zenodo.12578449](https://doi.org/10.5281/zenodo.12578449).
+
+## Does fine-tuning beat the frozen model?
+
+A controlled study on DogFaceNet: a frozen DINOv2 baseline against an ArcFace fine-tune, with and without batch-hard mining. Learning rate and step count are chosen on validation dogs, each fine-tune runs with three seeds, and the test set is locked and opened once.
+
+<!-- study:start -->
+Rank-1 on the locked test set: frozen 81.09%, arcface 93.84% (above frozen), arcface_bh 93.92% (above frozen).
+
+1,343 queries over 277 dogs, none seen in training or validation. Fine-tuned rows are the mean of 3 seeds, with 95% bootstrap intervals over dogs. Both fine-tunes use 800 steps and backbone learning rate 3e-05, chosen on validation. Apple M5, 24 GB RAM.
+
+| Model | Rank-1 | Rank-5 | mAP | Open-set rank-1 | TAR at 1% target FAR |
+|---|---|---|---|---|---|
+| Frozen DINOv2 ViT-S/14 | 81.09% (76.45 to 85.33) | 92.78% (89.29 to 95.75) | 83.11% (80.65 to 85.20) | 84.98% (79.71 to 90.03) | 78.59% (72.88 to 84.84) |
+| ArcFace fine-tune | 93.84% (91.56 to 95.94), seed SD 0.35 | 98.49% (97.68 to 99.16), seed SD 0.11 | 94.42% (93.11 to 95.61), seed SD 0.05 | 94.61% (91.80 to 97.30), seed SD 0.36 | 96.41% (94.56 to 98.03), seed SD 0.24 |
+| ArcFace + batch-hard mining | 93.92% (91.53 to 96.04), seed SD 0.26 | 98.66% (97.88 to 99.31), seed SD 0.13 | 94.49% (93.17 to 95.66), seed SD 0.03 | 94.80% (92.03 to 97.43), seed SD 0.41 | 96.45% (94.61 to 98.05), seed SD 0.16 |
+<!-- study:end -->
+
+Batch-hard mining was not significantly better than plain ArcFace on any of the five metrics. DogFaceNet photos are tight face crops, not lost-dog reports, so these numbers do not predict accuracy on real found-dog photos.
+
+Building the split turned up nine dogs that DogFaceNet files under two different IDs, with the same photos in both. In the earlier development split, seven of those pairs sat on two sides of a split, three of them across train and test. `splits/dogfacenet_aliases.json` merges them before the new split is drawn, and `scripts/find_duplicate_dogs.py` finds the candidates.
 
 ## Re-identification on PetFace
 
@@ -126,7 +146,7 @@ Permission was received by email from the PetFace authors on October 14, 2026; D
 
 On DogFaceNet development data, vecstore's brute-force search measured faster than FAISS `IndexFlatIP`, with both pinned to one thread. vecstore calls NumPy, and this NumPy build runs its matrix-vector product in Apple Accelerate, while FAISS uses its own SIMD loop. The win belongs to Accelerate, not to vecstore's code, and it is not claimed as a project result.
 
-`make readme` generates the tables above from `results/*.json`. DogFaceNet runs used to build and test the pipeline are written to `results/dev/` and never appear here; `tests/test_report.py` enforces that.
+`make readme` generates the tables above from `results/*.json`. DogFaceNet runs used to build and test the pipeline are written to `results/dev/` and never appear here, unlike the pre-registered study above; `tests/test_report.py` enforces that.
 
 ## Running
 
@@ -135,6 +155,7 @@ make data        # build, check, and freeze the identity-disjoint split
 make embed       # cache embeddings, corrupted test sets, and patch features
 make eval        # Milestone 1 metrics with bootstrap intervals
 make train       # fine-tune (smoke steps only outside PetFace)
+make study       # DogFaceNet training study; resumes if interrupted (STAGE=estimate for hours)
 make rerank-head # cross-attention rerank head (20-step cap outside PetFace)
 make retrieve    # Milestone 2: stage 1, rerank, open set, corruptions, significance
 make detect      # face detector timing and detection failure on the corruption set

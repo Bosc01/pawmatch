@@ -35,6 +35,20 @@ def _ranks(Q, q_dogs, G, g_dogs):
                            for i in range(0, len(Q), CHUNK)])
 
 
+def leave_one_out_ap(emb, dogs):
+    """Every photo of a dog with two or more photos queries all other photos.
+    Returns (query rows, average precision of each)."""
+    ids, counts = np.unique(dogs, return_counts=True)
+    rows = np.flatnonzero(np.isin(dogs, ids[counts >= 2]))
+    ap = []
+    for i in range(0, len(rows), CHUNK):
+        r = rows[i:i + CHUNK]
+        S, rel = emb[r] @ emb.T, dogs[r][:, None] == dogs[None, :]
+        S[np.arange(len(r)), r], rel[np.arange(len(r)), r] = -np.inf, False
+        ap.append(metrics.average_precision(S, rel))
+    return rows, np.concatenate(ap)
+
+
 def compute(items, emb, pairs, seed, unknown_frac, n_boot):
     dogs = np.array([d for _, d in items])
     out = {}
@@ -69,15 +83,8 @@ def compute(items, emb, pairs, seed, unknown_frac, n_boot):
     # mAP needs several relevant items per query, which the one-photo gallery cannot give
     # (there AP equals reciprocal rank). So every test photo of a dog with two or more
     # photos queries all other test photos.
-    ids, counts = np.unique(dogs, return_counts=True)
-    rows = np.flatnonzero(np.isin(dogs, ids[counts >= 2]))
-    ap = []
-    for i in range(0, len(rows), CHUNK):
-        r = rows[i:i + CHUNK]
-        S, rel = emb[r] @ emb.T, dogs[r][:, None] == dogs[None, :]
-        S[np.arange(len(r)), r], rel[np.arange(len(r)), r] = -np.inf, False
-        ap.append(metrics.average_precision(S, rel))
-    out["map_leave_one_out"] = {"n_queries": len(rows), **_score(np.concatenate(ap), dogs[rows], n_boot, seed)}
+    rows, ap = leave_one_out_ap(emb, dogs)
+    out["map_leave_one_out"] = {"n_queries": len(rows), **_score(ap, dogs[rows], n_boot, seed)}
 
     i, j, y = (np.array(c) for c in zip(*pairs))
     s = (emb[i] * emb[j]).sum(1)
