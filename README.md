@@ -7,7 +7,7 @@ US shelters and rescues took in an estimated 5.8 million dogs and cats in 2025 a
 **[Try the demo](https://bosc01.github.io/pawmatch/)** with your own dog photo. It runs the fine-tuned model in your browser, and the photo stays on your device.
 
 <!-- demo:start -->
-No parity run yet.
+Checked against the Python pipeline on validation photos, in Chrome 159: the browser gives the same top match on 200 of 200 DogFaceNet photos, 100 of 100 full-size Oxford photos, and 18 of 20 large sideways photos. The lowest cosine similarity between the two embeddings of a photo is 0.9911. Every figure is in `results/demo_parity.json`.
 <!-- demo:end -->
 
 PawMatch takes a photo of a found dog and ranks the most likely lost dogs, with a confidence label on the top match. It is open-set: the right dog may not be in the gallery at all.

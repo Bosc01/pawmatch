@@ -1,0 +1,46 @@
+{
+ "what": "the demo page's own code in a browser against the Python service path, same model",
+ "photos": "validation only: DogFaceNet val_a and val_b queries, and the Oxford photos held out from detector training",
+ "large_sideways": "20 of the Oxford photos enlarged to 4032 px and stored sideways with an EXIF tag",
+ "gallery": "one photo per DogFaceNet validation dog (207), embedded in Python for both sides",
+ "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+ "hardware": "Apple M5, 24 GB RAM",
+ "code_commit": "e047ed6",
+ "manifest_sha256": "4ea48024bcbe58a152cb2a8b04a6eeafc1eeddfc8a6ee6c39089989d5886ec34",
+ "sets": {
+  "dogfacenet": {
+   "photos": 200,
+   "cosine_mean": 0.9999624490737915,
+   "cosine_min": 0.9970179796218872,
+   "same_top_match": 1.0,
+   "same_top_match_count": 200,
+   "same_crop_route": 1.0,
+   "box_iou_mean": 0.9988129773428335,
+   "box_iou_min": 0.9539293173285365,
+   "validation_rank1": {
+    "python": 0.905,
+    "browser": 0.905
+   }
+  },
+  "oxford": {
+   "photos": 100,
+   "cosine_mean": 0.9999585151672363,
+   "cosine_min": 0.9987690448760986,
+   "same_top_match": 1.0,
+   "same_top_match_count": 100,
+   "same_crop_route": 1.0,
+   "box_iou_mean": 0.9997765964039228,
+   "box_iou_min": 0.9983940273186017
+  },
+  "large_sideways": {
+   "photos": 20,
+   "cosine_mean": 0.9984039068222046,
+   "cosine_min": 0.9910843372344971,
+   "same_top_match": 0.9,
+   "same_top_match_count": 18,
+   "same_crop_route": 1.0,
+   "box_iou_mean": 0.9882521247568088,
+   "box_iou_min": 0.9334902156010544
+  }
+ }
+}
