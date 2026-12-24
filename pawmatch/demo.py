@@ -91,7 +91,19 @@ def export_models(path):
     """Writes the detector and the embedding model of a detect.ServicePath as ONNX."""
     import timm
     import torch
+    from torchvision.models.detection import transform
     from torchvision.models.detection._utils import BoxCoder
+
+    def resize(image, min_size, max_size, target=None, fixed_size=None):
+        # torchvision's export computes the scale in fp32, which often gives 799 px where
+        # PyTorch gives 800. This is PyTorch's arithmetic in double precision. The tensors
+        # have one element each because the exporter turns zero-dimensional ones into fp32.
+        double = partial(torch.tensor, dtype=torch.float64)
+        shape = torch._shape_as_tensor(image).to(torch.float64)
+        h, w = shape[1:2], shape[2:3]
+        scale = torch.minimum(double([min_size]) / torch.minimum(h, w), double([max_size]) / torch.maximum(h, w))
+        size = [torch.floor(v * scale).to(torch.int64)[0] for v in (h, w)]
+        return torch.nn.functional.interpolate(image[None], size=size, mode="bilinear", align_corners=False)[0], target
 
     def decode(self, rel_codes, boxes):
         # torchvision's version reshapes to (number of boxes, -1), which ONNX Runtime
@@ -109,13 +121,13 @@ def export_models(path):
     save = partial(torch.onnx.export, dynamo=False, opset_version=17, input_names=["image"])
     timm.layers.set_fused_attn(False)
     save(Normalized(path.model).cpu().eval(), torch.randn(1, 3, 224, 224), ASSETS / "embedding_fp16.onnx", output_names=["embedding"])
-    photo, original = torch.rand(3, 375, 500), BoxCoder.decode
-    BoxCoder.decode = decode
+    photo, originals = torch.rand(3, 375, 500), (BoxCoder.decode, transform._resize_image_and_masks)
+    BoxCoder.decode, transform._resize_image_and_masks = decode, resize
     try:
         save(path.detector.model.cpu().eval(), ([photo],), ASSETS / "detector_fp16.onnx", output_names=["boxes", "labels", "scores"],
              dynamic_axes={"image": {1: "h", 2: "w"}, "boxes": {0: "n"}, "labels": {0: "n"}, "scores": {0: "n"}})
     finally:
-        BoxCoder.decode = original
+        BoxCoder.decode, transform._resize_image_and_masks = originals
     for name in ("embedding_fp16.onnx", "detector_fp16.onnx"):
         half_weights(ASSETS / name)
 
@@ -271,7 +283,7 @@ def python_side(path, paths):
 
     from pawmatch import detect
 
-    out = {"embedding": [], "route": [], "box": []}
+    out = {"embedding": [], "route": [], "box": []}  # boxes as shares of the width and height
     for p in paths:
         with Image.open(p) as im:
             img = ImageOps.exif_transpose(im).convert("RGB")
@@ -279,7 +291,7 @@ def python_side(path, paths):
         face, route = detect.face_crop(img, found)
         out["embedding"].append(detect.embed_faces(path.model, path.tf, [face])[0])
         out["route"].append(route)
-        out["box"].append(found and found[0])
+        out["box"].append(found and [v / s for v, s in zip(found[0], img.size * 2)])
     return {**out, "embedding": np.array(out["embedding"])}
 
 

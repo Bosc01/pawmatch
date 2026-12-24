@@ -285,4 +285,6 @@ Fixed before the parity run (`pawmatch/demo.py`):
 
 **Disclosure.** Before this entry, trial exports compared fp16 and int8 with PyTorch on validation photos. Int8 changed about one top match in a hundred and fp16 changed none, so the demo uses fp16.
 
+The first parity run gave the same top match on 200 of 200 DogFaceNet, 98 of 100 Oxford, and 18 of 20 large photos. The cause of most of the difference was in the detector export, not in the browser: torchvision's export computes the resize scale in fp32, so the detector often saw a 799 px image where PyTorch uses 800. The export now computes the size in double precision. The run after that fix is the committed one. The same commit fixes the box overlap measure, which had compared boxes in two different photo sizes.
+
 **Known limits.** Accuracy on real found-dog photos is not measured. GitHub Pages cannot send the headers that WebAssembly threads need, so the models run on one thread.

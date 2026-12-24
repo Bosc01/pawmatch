@@ -28,7 +28,7 @@ try {
       const i = next++;
       const { rgba, w, h } = await readPhoto(await (await fetch(`parity/photo_${i}`)).blob());
       const { route, box, embedding } = await ask({ type: "match", rgba, w, h });
-      photos[i] = { route, box, embedding: Array.from(embedding) };
+      photos[i] = { route, box: box && box.map((v, k) => v / (k % 2 ? h : w)), embedding: Array.from(embedding) };
       document.getElementById("status").textContent = `${++done} of ${n}`;
     }
     worker.terminate();
