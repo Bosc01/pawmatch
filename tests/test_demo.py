@@ -19,7 +19,7 @@ def test_page_numbers_come_from_the_committed_study():
     assert shown == demo.study_run()
     assert shown["rank1"] == rank1["per_seed"][0] and shown["rank1_mean"] == rank1["value"] and r["seeds"][0] == 1
     page = Path("demo/index.html").read_text() + Path("demo/app.js").read_text()
-    assert "93." not in page  # the page reads both numbers from the manifest
+    assert not [n for n in ("93.", "596", "4.7%") if n in page]  # the page reads its numbers from the manifest
     d = MANIFEST["detector"]
     assert (d["threshold"], d["crop_scale"], d["cover"]) == (detect.THRESHOLD, detect.CROP_SCALE, detect.COVER)
 

@@ -166,7 +166,7 @@ function busy(on) {
 function show(r) {
   box = r.route.startsWith("whole") ? null : r.box;
   draw();
-  const { threshold } = config.confidence, sure = r.matches[0].score >= threshold;
+  const { threshold, val_b_photos: unknown, achieved_gallery_far_val_b: wrong } = config.confidence, sure = r.matches[0].score >= threshold;
   $("route").textContent = ROUTES[r.route];
   $("verdict").textContent = sure ? "Confident match: the first dog below." : "No confident match. These are the closest dogs, but this dog is probably not in the gallery.";
   $("matches").replaceChildren(...r.matches.map(({ index, score }, i) => {
@@ -179,7 +179,7 @@ function show(r) {
     li.append(img, p);
     return li;
   }));
-  $("score-note").textContent = `The score is the similarity of the two faces, at most 1. A first match at or above ${threshold.toFixed(2)} counts as confident. That limit was set on research photos, not on real found-dog photos.`;
+  $("score-note").textContent = `The score is the similarity of the two faces, at most 1. A first match at or above ${threshold.toFixed(2)} counts as confident. That limit was set on research photos, not on real found-dog photos. In a test on ${unknown} photos of dogs that are not in the gallery, ${(100 * wrong).toFixed(1)}% were still marked confident.`;
 }
 
 // ---- The box on the photo: drag, or arrow keys. In photo pixels. ----
