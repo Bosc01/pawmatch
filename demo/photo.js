@@ -3,7 +3,9 @@
 const MAX_SIDE = 2048; // larger photos are scaled down first, to fit in a phone's memory
 
 export async function readPhoto(blob) {
-  const bitmap = await createImageBitmap(blob, { imageOrientation: "from-image" }); // applies EXIF rotation
+  // EXIF rotation is applied. Color profiles are not: Pillow ignores them, so the models
+  // were trained, and the gallery embedded, on unconverted pixels.
+  const bitmap = await createImageBitmap(blob, { imageOrientation: "from-image", colorSpaceConversion: "none" });
   const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(bitmap.width * scale));

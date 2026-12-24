@@ -285,6 +285,11 @@ Fixed before the parity run (`pawmatch/demo.py`):
 
 **Disclosure.** Before this entry, trial exports compared fp16 and int8 with PyTorch on validation photos. Int8 changed about one top match in a hundred and fp16 changed none, so the demo uses fp16.
 
-The first parity run gave the same top match on 200 of 200 DogFaceNet, 98 of 100 Oxford, and 18 of 20 large photos. The cause of most of the difference was in the detector export, not in the browser: torchvision's export computes the resize scale in fp32, so the detector often saw a 799 px image where PyTorch uses 800. The export now computes the size in double precision. The run after that fix is the committed one. The same commit fixes the box overlap measure, which had compared boxes in two different photo sizes.
+**Fixes made from parity runs.** Two earlier runs gave the same top match on 200 of 200 DogFaceNet, 98 of 100 Oxford, and 18 of 20 large photos. Both causes found were preprocessing, and nothing was tuned on accuracy:
+
+- *Detector export:* torchvision's export computes the resize scale in fp32, so the detector often saw a 799 px image where PyTorch uses 800. The export now uses double precision. Box overlap improved; the top-match counts did not change.
+- *Color profiles:* Chrome converts photos with an embedded color profile to sRGB, and Pillow does not. The 76 Oxford photos without a profile decoded to the same pixels in both, and the 24 with one did not. With Pillow's pixels, the exported models gave PyTorch's top match on all 100. The page now reads photos without color conversion, as the training data was read.
+
+The box overlap measure was also corrected, because it had compared boxes in two different photo sizes. The committed result is the run after these fixes. The large photos still differ a little because the page scales them to 2048 px first.
 
 **Known limits.** Accuracy on real found-dog photos is not measured. GitHub Pages cannot send the headers that WebAssembly threads need, so the models run on one thread.
