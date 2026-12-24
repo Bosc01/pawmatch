@@ -1,6 +1,6 @@
 {
  "release": "demo-v1",
- "code_commit": "abdf469",
+ "code_commit": "342ec9e",
  "top_k": 5,
  "download": [
   "detector_fp16.onnx",
@@ -362,8 +362,8 @@
    "sha256": "6d3bcf2a8ee1e01aafcb461678a7379f9c5c7d622dd9c0ed85d92104c7fa30da"
   },
   "detector_fp16.onnx": {
-   "bytes": 38207313,
-   "sha256": "76a1aaa49b6ce61658f0fca018191acb27a933fc347ddee852691a417bcd8061"
+   "bytes": 38206933,
+   "sha256": "627c678ca1ba41a901d7e9367ac4d6db4ddf5f08984008d0e4fcb741028f1659"
   },
   "embedding_fp16.onnx": {
    "bytes": 43456907,
