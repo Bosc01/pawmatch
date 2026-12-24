@@ -1,0 +1,33 @@
+# Publishes demo/ to GitHub Pages. Started by hand only. The models and photos come from the
+# demo release and must match the sizes and hashes in demo/manifest.json.
+name: pages
+on: workflow_dispatch
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: pages
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: |
+          gh release download "$(jq -r .release demo/manifest.json)" --pattern demo-assets.tar.gz
+          mkdir demo/assets
+          tar -xzf demo-assets.tar.gz -C demo/assets
+          python -m pawmatch.demo verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: demo
+      - id: deploy
+        uses: actions/deploy-pages@v5

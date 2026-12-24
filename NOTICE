@@ -1,0 +1,78 @@
+PawMatch: notices for the models, photos, and software in the browser demo
+
+This file ships with the demo release (demo-assets.tar.gz) and the demo page.
+
+The MIT license in this repository (LICENSE) covers the PawMatch code only. It
+does not cover the trained models or the photos listed here. Each has its own
+license, given below.
+
+
+1. Dog-head detector (detector_fp16.onnx)
+
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+  https://creativecommons.org/licenses/by-sa/4.0/
+  This model is NOT covered by the repository's MIT license.
+Made by: Harekas Bindra, https://github.com/Bosc01/pawmatch (pawmatch/headdet.py)
+
+Trained on: 996 dog photos from the Oxford-IIIT Pet Dataset, CC BY-SA 4.0. The
+  dataset page states that the copyright of the images remains with their
+  original owners. No Oxford photo is included in the demo.
+  O. M. Parkhi, A. Vedaldi, A. Zisserman, C. V. Jawahar, "Cats and Dogs", IEEE
+  Conference on Computer Vision and Pattern Recognition (CVPR), 2012.
+  https://www.robots.ox.ac.uk/~vgg/data/pets/
+
+Started from: torchvision's fasterrcnn_mobilenet_v3_large_fpn, weights COCO_V1.
+  torchvision trained them on COCO, from a MobileNetV3-Large backbone trained on
+  ImageNet-1k. The torchvision code is under the BSD 3-Clause License
+  (licenses/torchvision.txt).
+  https://github.com/pytorch/vision
+  https://github.com/pytorch/vision/tree/main/references/detection#faster-r-cnn-mobilenetv3-large-fpn
+  https://cocodataset.org/#termsofuse
+  https://www.image-net.org/
+
+torchvision's note on its pretrained weights: "The pre-trained models provided in
+  this library may have their own licenses or terms and conditions derived from
+  the dataset used for training. It is your responsibility to determine whether
+  you have permission to use the models for your use case."
+  https://github.com/pytorch/vision#pre-trained-model-license
+
+Changes: the box predictor was replaced with a one-class one, the model was
+  trained further, exported to ONNX, and its weights were stored as fp16.
+
+
+2. Dog re-identification model (embedding_fp16.onnx)
+
+License: Apache License 2.0, the license of the model it started from
+  (licenses/apache-2.0.txt). This model is NOT covered by the repository's MIT
+  license.
+Made by: Harekas Bindra, https://github.com/Bosc01/pawmatch (pawmatch/study.py)
+
+Trained on: 5,478 photos of 900 dogs from DogFaceNet, CC BY 4.0 (section 3). It
+  was not trained on PetFace or on Oxford-IIIT Pet.
+
+Started from: DINOv2 ViT-S/14, by Meta AI, trained on LVD-142M. Code and weights
+  are under the Apache License 2.0. Loaded through timm as
+  vit_small_patch14_dinov2.lvd142m.
+  https://github.com/facebookresearch/dinov2
+  https://github.com/facebookresearch/dinov2/blob/main/MODEL_CARD.md
+  https://huggingface.co/timm/vit_small_patch14_dinov2.lvd142m
+
+Changes: fine-tuned with an ArcFace loss, exported to ONNX, and its weights were
+  stored as fp16.
+
+
+3. Dog photos (gallery/, samples/) and gallery embeddings (gallery.f32)
+
+License: Creative Commons Attribution 4.0 International (CC BY 4.0).
+  https://creativecommons.org/licenses/by/4.0/
+Source: Guillaume Mougeot, "The DogFaceNet datasets", version 1, Zenodo, 2024.
+  https://doi.org/10.5281/zenodo.12578449
+Changes: none to the photos. The embeddings are derived from them with the two
+  models above.
+
+
+4. ONNX Runtime Web (ort.wasm.bundle.min.mjs, ort-wasm-simd-threaded.wasm)
+
+License: MIT License, Copyright (c) Microsoft Corporation
+  (licenses/onnxruntime.txt). Unmodified, version 1.31.1.
+  https://github.com/microsoft/onnxruntime

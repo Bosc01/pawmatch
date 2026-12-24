@@ -1,6 +1,6 @@
 # Data
 
-No images are stored in this repository. Everything under `data/` is ignored by git.
+Everything under `data/` is ignored by git. The only images in the repository are the DogFaceNet ones in `docs/images/dogfacenet/`. The browser demo publishes more DogFaceNet photos and two models in a GitHub Release (see the last section).
 
 ## PetFace (primary dataset)
 
@@ -151,5 +151,14 @@ On hold until the PetFace authors confirm whether their research-only terms allo
 - Citation: O. M. Parkhi, A. Vedaldi, A. Zisserman, C. V. Jawahar, "Cats and Dogs", IEEE Conference on Computer Vision and Pattern Recognition (CVPR), 2012.
 - Local copy: `images.tar.gz` SHA-256 `67195c5e1c01f1ab5f9b6a5d22b8c27a580d896ece458917e61d459337fa318d`, `annotations.tar.gz` SHA-256 `52425fb6de5c424942b7626b428656fcbd798db970a937df61750c0f1d358e91`, extracted under `data/oxford_pets/`.
 - Use: dog images only (species 2 in `annotations/list.txt`) that have a head bounding box in `annotations/xmls/`. They are split in half by image with a fixed seed. Half A chooses the detector and threshold; half B reports recall at IoU 0.5.
-- Trained model: a dog-head detector (`pawmatch/headdet.py`) is trained on Oxford half A, so its weights derive from CC BY-SA 4.0 data. It starts from torchvision's COCO-pretrained Faster R-CNN weights, and torchvision notes that pretrained weights may carry terms from their training data. The weights stay in `data/cache/` and are not committed or distributed. Whether ShareAlike applies to trained weights is not settled.
-- Used in Stay (2026-10-14): this CC BY-SA 4.0 derived detector runs inside the PawMatch service that Stay's "Found a dog?" page calls (Bosc01/stay#17). The weights run on the server only; they are not shipped to browsers, committed, or published. The Oxford-IIIT Pet attribution, with its CC BY-SA 4.0 license, is shown on the Stay page and returned in every PawMatch response (`detector_attribution`). If the weights are ever published, they would be offered under CC BY-SA 4.0.
+- Trained model: a dog-head detector (`pawmatch/headdet.py`) is trained on Oxford half A, so its weights derive from CC BY-SA 4.0 data. It starts from torchvision's COCO-pretrained Faster R-CNN weights, and torchvision notes that pretrained weights may carry terms from their training data. The weights stay in `data/cache/` and are not committed. Whether ShareAlike applies to trained weights is not settled. Since 2026-12-24 an fp16 copy is cleared for release with the browser demo, under CC BY-SA 4.0 (last section).
+- Used in Stay (2026-10-14): this CC BY-SA 4.0 derived detector runs inside the PawMatch service that Stay's "Found a dog?" page calls (Bosc01/stay#17). In Stay, the weights run on the server only and are not shipped to browsers. The Oxford-IIIT Pet attribution, with its CC BY-SA 4.0 license, is shown on the Stay page and returned in every PawMatch response (`detector_attribution`). The browser demo publishes them separately, under CC BY-SA 4.0.
+
+## What the browser demo publishes (2026-12-24)
+
+The demo (`demo/`) runs in the visitor's browser, so its files are public. They are not in git. They go into a GitHub Release, and `demo/manifest.json` lists each one with its size and SHA-256. `NOTICE` ships with them and gives the training data, starting weights, license, and sources of each model.
+
+- **Dog-head detector, fp16:** CC BY-SA 4.0, because it is trained on Oxford-IIIT Pet. Decided by the project owner on 2026-12-24. It is not covered by the repository's MIT license. It starts from torchvision's COCO weights, and torchvision notes that pretrained weights may carry terms from their training data. No Oxford photo is published.
+- **Re-identification model, fp16:** the ArcFace fine-tune of the DogFaceNet study, seed 1. Apache 2.0, the license of the DINOv2 weights it starts from. Trained on DogFaceNet only.
+- **Photos:** one gallery photo for each of the 277 DogFaceNet test dogs and four sample photos, unchanged, CC BY 4.0, with credit on the page.
+- **PetFace:** nothing. No PetFace image, embedding, id, or model trained on it is in the demo, and `tests/test_no_petface_data.py` checks this.

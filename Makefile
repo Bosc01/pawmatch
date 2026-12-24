@@ -5,7 +5,7 @@ STAGE ?= all
 PY = venv/bin/python
 BACKBONES = resnet50_in1k clip_vitb16 dinov2_vits14
 
-.PHONY: data embed eval train study rerank-head retrieve precision-test detect serve export cpp cpp-test bench bench-cuda test readme facts
+.PHONY: data embed eval train study rerank-head retrieve precision-test detect serve export cpp cpp-test bench bench-cuda test readme facts demo-assets demo demo-parity
 
 data:
 	$(PY) -m pawmatch.data $(CONFIG)
@@ -63,6 +63,20 @@ bench-cuda:
 	cmake -S cpp -B cpp/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=native
 	cmake --build cpp/build -j --target bench_cuda
 	cpp/build/bench_cuda data/cache/m4/gallery.bin data/cache/m4/queries.bin > data/cache/m4/bench_cuda.json
+
+# Browser demo. The npm package has no license file, so it is fetched from the same version's tag.
+ORT_WEB = 1.31.1
+demo-assets:
+	rm -rf data/cache/ort-web && mkdir -p data/cache/ort-web
+	cd data/cache/ort-web && npm pack --silent onnxruntime-web@$(ORT_WEB) && tar xzf *.tgz
+	curl -fsSL https://raw.githubusercontent.com/microsoft/onnxruntime/v$(ORT_WEB)/LICENSE -o data/cache/ort-web/package/LICENSE
+	$(PY) -m pawmatch.demo export data/cache/ort-web/package/dist
+
+demo:
+	$(PY) -m pawmatch.demo serve 8080
+
+demo-parity:
+	$(PY) -m pawmatch.demo parity
 
 test:
 	$(PY) -m pytest -q
