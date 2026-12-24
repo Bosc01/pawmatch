@@ -2,17 +2,13 @@
 # demo release and must match the sizes and hashes in demo/manifest.json.
 name: pages
 on: workflow_dispatch
-permissions:
-  contents: read
-  pages: write
-  id-token: write
 concurrency: pages
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-24.04
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: read # configure-pages reads the site settings
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -29,5 +25,18 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: demo
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      # A new artifact can take a while to be listed, and deploy-pages fails if it is not
+      # there yet: https://github.com/actions/deploy-pages/issues/451
+      - run: sleep 90
       - id: deploy
         uses: actions/deploy-pages@v5
