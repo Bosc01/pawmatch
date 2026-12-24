@@ -265,3 +265,31 @@ Fixed before the first run (`configs/dogfacenet_train.toml`):
 **Known limits, stated in advance.** Three seeds give a rough spread, not a precise one. The intervals cover the choice of test dogs, not the choice of split. DogFaceNet has near-identical photos of the same dog, which raise every model's score. Photos are tight face crops, not lost-dog reports.
 
 **Cost.** From the step times in `results/dev/precision_test.json` (Apple M5, bf16: 0.25 s head-only, 1.70 s full), 12 runs of 1,000 steps take at most about 5.5 hours, less if the chosen step count is lower. `make study STAGE=estimate` times it on the machine at hand. An interrupted run resumes from its last 100-step checkpoint.
+
+## Browser demo (2026-12-24)
+
+**Why in the browser.** Free servers are too small for PyTorch or sleep when idle. With ONNX Runtime Web the models run on the visitor's device, the page costs nothing to host, and the photo is never uploaded.
+
+Fixed before the parity run (`pawmatch/demo.py`):
+
+- **Embedding model:** the ArcFace fine-tune of the DogFaceNet study, seed 1, the first final seed. The test results of the three seeds were already known, so the choice follows the seed order and not the scores. The page shows the committed rank-1 of this run, 93.97%, and says that it is one of three runs whose mean is 93.84%.
+- **What that number covers:** whole DogFaceNet face crops at 224 px, in PyTorch, with no detector. The page says so. The locked test set is not opened again for the demo.
+- **Precision:** weights are stored as fp16 and expanded to fp32 on load, so all arithmetic is fp32 and no browser needs fp16 support.
+- **Gallery and threshold:** one photo per locked-test dog through the service path. The threshold is `detect.confidence_threshold` on val_a impostor scores at a 10% gallery-level false-accept rate, and the achieved rate is measured on val_b. The test photos serve as a gallery only; nothing is chosen or measured on them.
+- **Samples:** three test dogs and one val_b dog, which is not in the gallery, drawn with seed 0. Not picked for their results.
+- **Resizing:** `demo/pipeline.js` repeats Pillow's bicubic resize in JavaScript, because a canvas resizes differently. A test checks that both give the same pixels.
+- **Parity, on validation photos only:** the page's own code in Chrome against the Python service path with the same checkpoint. 200 DogFaceNet queries, 100 Oxford photos held out from detector training, and 20 of those enlarged to 4032 px and stored sideways with an EXIF tag. DogFaceNet photos are already 224 px, so on their own they would not test resizing. If the pipelines disagree, the preprocessing is fixed first.
+- **Large photos:** scaled down to 2048 px on the longer side when read, to fit in a phone's memory. The Python path has no such limit.
+- **Without the detector:** a drawn box replaces the detector's box and never runs the detector, so the demo still works if the detector does not load.
+- **Hosting:** the large files are a release asset and not in git, which keeps clones small. `.github/workflows/pages.yml` is started by hand, checks every file against the manifest, and deploys.
+
+**Disclosure.** Before this entry, trial exports compared fp16 and int8 with PyTorch on validation photos. Int8 changed about one top match in a hundred and fp16 changed none, so the demo uses fp16.
+
+**Fixes made from parity runs.** Two earlier runs gave the same top match on 200 of 200 DogFaceNet, 98 of 100 Oxford, and 18 of 20 large photos. Both causes found were preprocessing, and nothing was tuned on accuracy:
+
+- *Detector export:* torchvision's export computes the resize scale in fp32, so the detector often saw a 799 px image where PyTorch uses 800. The export now uses double precision. Box overlap improved; the top-match counts did not change.
+- *Color profiles:* Chrome converts photos with an embedded color profile to sRGB, and Pillow does not. The 76 Oxford photos without a profile decoded to the same pixels in both, and the 24 with one did not. With Pillow's pixels, the exported models gave PyTorch's top match on all 100. The page now reads photos without color conversion, as the training data was read.
+
+The box overlap measure was also corrected, because it had compared boxes in two different photo sizes. The committed result is the run after these fixes. The large photos still differ a little because the page scales them to 2048 px first.
+
+**Known limits.** Accuracy on real found-dog photos is not measured. GitHub Pages cannot send the headers that WebAssembly threads need, so the models run on one thread.

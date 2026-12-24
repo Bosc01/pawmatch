@@ -4,6 +4,12 @@
 US shelters and rescues took in an estimated 5.8 million dogs and cats in 2025 and returned 638,000 of them to their owners (Shelter Animals Count, 2025 Annual Data Report). In a 2009 study of 53 shelters, microchipped stray dogs went home 52.2% of the time, against 21.9% for all stray dogs (Lord et al., J Am Vet Med Assoc 2009). Sources and caveats are in `results/external.json`.
 <!-- problem:end -->
 
+**[Try the demo](https://bosc01.github.io/pawmatch/)** with your own dog photo. It runs the fine-tuned model in your browser, and the photo stays on your device.
+
+<!-- demo:start -->
+Checked against the Python pipeline on validation photos, in Chrome 159: the browser gives the same top match on 200 of 200 DogFaceNet photos, 100 of 100 full-size Oxford photos, and 18 of 20 large sideways photos. The lowest cosine similarity between the two embeddings of a photo is 0.9911. Every figure is in `results/demo_parity.json`.
+<!-- demo:end -->
+
 PawMatch takes a photo of a found dog and ranks the most likely lost dogs, with a confidence label on the top match. It is open-set: the right dog may not be in the gallery at all.
 
 **Working today:** a trained dog-head detector, DINOv2 embeddings, a FastAPI matching service, and an exact top-100 scorer in C++ (SIMD) and CUDA.
@@ -163,6 +169,9 @@ make serve       # POST /match demo service (PORT=8000 by default)
 make export      # flat binary fixtures for the C++ scorer
 make cpp-test    # GoogleTest parity, top-k, and allocation tests
 make bench       # C++ latency benchmark
+make demo-assets # export the browser demo files (needs npm)
+make demo        # serve the browser demo on port 8080
+make demo-parity # browser pipeline against the Python pipeline, in Chrome
 make test        # Python tests
 ```
 
@@ -170,7 +179,7 @@ Every Python target reads `CONFIG`, which defaults to `configs/dogfacenet.toml`.
 
 ## License
 
-The code is under the [MIT license](LICENSE). The license does not cover data or trained models: DogFaceNet is CC BY 4.0, Oxford-IIIT Pet is CC BY-SA 4.0, and PetFace, with any model trained on it, is for non-commercial use only. See [DATA.md](DATA.md).
+The code is under the [MIT license](LICENSE). The license does not cover data or trained models: DogFaceNet is CC BY 4.0, Oxford-IIIT Pet is CC BY-SA 4.0, and PetFace, with any model trained on it, is for non-commercial use only. See [DATA.md](DATA.md). [NOTICE](NOTICE) covers the models and photos in the browser demo; its dog-head detector is CC BY-SA 4.0.
 
 ## Plan, data, and decisions
 

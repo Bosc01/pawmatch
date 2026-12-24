@@ -122,7 +122,19 @@ def problem(results):
             f"Med Assoc 2009). Sources and caveats are in `results/external.json`.")
 
 
-SECTIONS = {"problem": problem, "m1": m1_table, "detector": detector_table, "m4": m4_table, "cuda": cuda_table, "study": study_table}
+def demo_parity(results):
+    r = results.get("demo_parity.json")
+    if not r:
+        return "No parity run yet."
+    sets, chrome = r["sets"], r["browser"].split("Chrome/")[1].split(".")[0]
+    same = lambda k: f"{sets[k]['same_top_match_count']} of {sets[k]['photos']}"
+    return (f"Checked against the Python pipeline on validation photos, in Chrome {chrome}: the browser gives the same top "
+            f"match on {same('dogfacenet')} DogFaceNet photos, {same('oxford')} full-size Oxford photos, and "
+            f"{same('large_sideways')} large sideways photos. The lowest cosine similarity between the two embeddings of a "
+            f"photo is {min(s['cosine_min'] for s in sets.values()):.4f}. Every figure is in `results/demo_parity.json`.")
+
+
+SECTIONS = {"demo": demo_parity, "problem": problem, "m1": m1_table, "detector": detector_table, "m4": m4_table, "cuda": cuda_table, "study": study_table}
 EXTERNAL = "external.json"  # sourced outside figures: shown in the README, never offered as project results
 
 

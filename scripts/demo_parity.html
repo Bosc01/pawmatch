@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Parity run</title>
+<p id="status">Starting</p>
+<script type="module">
+// Runs the parity photos through the demo's own photo reader, worker, and pipeline.
+// Served only by "python -m pawmatch.demo parity"; it is not part of the public page.
+import { readPhoto } from "./photo.js";
+
+const n = Number(new URLSearchParams(location.search).get("n")), WORKERS = 4;
+const post = (body) => fetch("/results", { method: "POST", body: JSON.stringify(body) });
+
+try {
+  const config = await (await fetch("manifest.json")).json();
+  const photos = new Array(n);
+  let next = 0, done = 0;
+  await Promise.all(Array.from({ length: WORKERS }, async () => {
+    const worker = new Worker("worker.js", { type: "module" });
+    const ask = (msg) => new Promise((ok, fail) => {
+      worker.onerror = (e) => fail(new Error(e.message));
+      worker.onmessage = ({ data }) => (data.type === "error" ? fail(new Error(data.message)) : ok(data));
+      worker.postMessage(msg);
+    });
+    const files = {};
+    for (const f of config.download) files[f] = await (await fetch(`assets/${f}`)).arrayBuffer();
+    await ask({ type: "load", config, files });
+    while (next < n) {
+      const i = next++;
+      const { rgba, w, h } = await readPhoto(await (await fetch(`parity/photo_${i}`)).blob());
+      const { route, box, embedding } = await ask({ type: "match", rgba, w, h });
+      photos[i] = { route, box: box && box.map((v, k) => v / (k % 2 ? h : w)), embedding: Array.from(embedding) };
+      document.getElementById("status").textContent = `${++done} of ${n}`;
+    }
+    worker.terminate();
+  }));
+  await post({ browser: navigator.userAgent, photos });
+} catch (e) {
+  await post({ error: String(e) });
+}
+</script>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The browser itself blocks requests to any other site, so the photo cannot be sent elsewhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob: data:; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Upload a dog photo and see the five closest dogs in a research gallery. Everything runs in your browser.">
+<title>PawMatch: find the closest dogs</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <h1>PawMatch</h1>
+  <p>Give it a photo of a dog. It finds the dog's face and shows the five closest dogs in its gallery.</p>
+  <ul class="facts">
+    <li><strong>Your photo stays on this device.</strong> The models run in your browser.</li>
+    <li><strong>This is a research gallery,</strong> not real lost-dog reports.</li>
+  </ul>
+</header>
+
+<main>
+  <noscript><p class="message error">This demo needs JavaScript.</p></noscript>
+  <p id="message" class="message" role="status" hidden></p>
+
+  <section id="start" aria-labelledby="start-title">
+    <h2 id="start-title">1. Get the models</h2>
+    <p id="start-text">Checking this browser.</p>
+    <button id="download" type="button" hidden>Download the models</button>
+    <div id="loading" hidden>
+      <label for="progress" id="progress-label">Downloading</label>
+      <progress id="progress" max="1" value="0"></progress>
+    </div>
+  </section>
+
+  <section id="choose" aria-labelledby="choose-title" hidden>
+    <h2 id="choose-title" tabindex="-1">2. Choose a photo</h2>
+    <p><label for="file">A photo of one dog, with its face visible</label></p>
+    <input id="file" type="file" accept="image/*">
+    <p id="samples-label">Or try one of these:</p>
+    <ul id="samples" aria-labelledby="samples-label"></ul>
+  </section>
+
+  <section id="result" aria-labelledby="result-title" hidden>
+    <h2 id="result-title" tabindex="-1">3. The closest dogs</h2>
+    <div class="columns">
+      <div>
+        <canvas id="photo" tabindex="0" role="img" aria-describedby="box-help"></canvas>
+        <p id="route"></p>
+        <p id="box-help" class="small">Wrong area? Drag a box around the dog's face on the photo. With a keyboard: focus the photo, move the box with the arrow keys, and resize it with Shift and the arrow keys.</p>
+        <button id="rematch" type="button" disabled>Match this box</button>
+      </div>
+      <div>
+        <p id="verdict" role="status"></p>
+        <ol id="matches"></ol>
+        <p id="score-note" class="small"></p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="accuracy-title">
+    <h2 id="accuracy-title">How accurate is it?</h2>
+    <p id="accuracy"></p>
+    <p>That test used photos already cropped to the dog's face. Here, your photo is first cropped by a face detector or by your box. Accuracy on real photos of found dogs has not been measured.</p>
+  </section>
+</main>
+
+<footer>
+  <h2>Credits</h2>
+  <ul>
+    <li>Gallery and sample photos: Guillaume Mougeot, <a href="https://doi.org/10.5281/zenodo.12578449">The DogFaceNet datasets</a>, Zenodo, 2024, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Photos unchanged. The matching model was fine-tuned on other dogs from the same dataset.</li>
+    <li>Face detector: trained on the <a href="https://www.robots.ox.ac.uk/~vgg/data/pets/">Oxford-IIIT Pet Dataset</a> (O. M. Parkhi, A. Vedaldi, A. Zisserman, C. V. Jawahar, Cats and Dogs, CVPR 2012), starting from <a href="https://github.com/pytorch/vision">torchvision</a> weights trained on COCO. The detector is licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</li>
+    <li>Matching model: fine-tuned from <a href="https://github.com/facebookresearch/dinov2">DINOv2</a> by Meta AI, Apache 2.0.</li>
+    <li>Runs on <a href="https://github.com/microsoft/onnxruntime">ONNX Runtime Web</a>, MIT license.</li>
+  </ul>
+  <p><a href="https://github.com/Bosc01/pawmatch">Code and method on GitHub</a>. <a href="assets/NOTICE.txt">Full notices and licenses</a>.</p>
+</footer>
+</body>
+</html>

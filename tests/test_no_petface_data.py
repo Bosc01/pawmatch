@@ -2,6 +2,7 @@
 embedding caches, patch features, or checkpoints, nor the private correspondence in
 docs/private/, and README and docs show no images except DogFaceNet demo images in
 docs/images/dogfacenet/."""
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -39,3 +40,19 @@ def test_readme_and_docs_show_only_dogfacenet_demo_images():
         text = Path(doc).read_text()
         targets = re.findall(r"!\[[^\]]*\]\(([^)\s]+)", text) + re.findall(r"<img[^>]+src=[\"']([^\"']+)", text)
         assert all(t.lstrip("./").startswith(DEMO_IMAGES) for t in targets), (doc, targets)
+
+
+def test_the_browser_demo_holds_nothing_from_petface():
+    """demo/ is public, and so are the release files that its manifest lists. Git tracks no
+    image or model there (above). Everything the manifest names must come from DogFaceNet
+    or Oxford-IIIT Pet, and the gallery must be exactly the DogFaceNet test dogs."""
+    demo = [f for f in tracked() if f.startswith("demo/")]
+    assert demo and not [f for f in demo if "petface" in Path(f).read_text().lower()]
+    m = json.loads(Path("demo/manifest.json").read_text())
+    dogs = json.loads(Path("splits/dogfacenet_v2.json").read_text())["dogs"]
+    assert (m["embedding_model"]["trained_on"], m["detector"]["trained_on"]) == ("dogfacenet", "oxford_pets")
+    assert m["gallery"]["dataset"] == "dogfacenet" and sorted(m["gallery"]["dogs"]) == dogs["test"]
+    images = {f for f in m["files"] if IMAGE.search(f)}
+    assert images == {f"gallery/{d}.jpg" for d in dogs["test"]} | {s["file"] for s in m["samples"]}
+    assert all(s["dog"] in dogs["test" if s["in_gallery"] else "val_b"] for s in m["samples"])
+    assert {f for f in m["files"] if DERIVED.search(f)} == {"detector_fp16.onnx", "embedding_fp16.onnx"}
