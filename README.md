@@ -78,7 +78,7 @@ curl -F photo=@docs/images/dogfacenet/match_query.jpg localhost:8000/match
 }
 ```
 
-Dog 65 is the right dog. The response is shortened and rounded; the full one, and how it was recorded, is in [docs/match_example.json](docs/match_example.json). One example shows what the service returns, not how often it is right. Photos: DogFaceNet, CC BY 4.0, Guillaume Mougeot, [doi:10.5281/zenodo.12578449](https://doi.org/10.5281/zenodo.12578449).
+Dog 65 is the right dog. The response is shortened and rounded; the full one, and how it was recorded, is in [docs/match_example.json](docs/match_example.json). This is an easy case: the two photos look like they were taken moments apart, and a lost dog's photos would not be. It shows what the service returns, not how often it is right. Photos: DogFaceNet, CC BY 4.0, Guillaume Mougeot, [doi:10.5281/zenodo.12578449](https://doi.org/10.5281/zenodo.12578449).
 
 Does the service run the model that was tested? `make serve-check` embeds all 277 gallery photos again and compares them with the published embeddings, which PyTorch made on another machine. 275 of 277 have a cosine similarity above 0.99, the lowest is 0.968, and each photo is closest to its own embedding ([results/service_check.json](results/service_check.json)). This shows agreement, not accuracy; accuracy is measured in the study below.
 
