@@ -137,3 +137,24 @@ def test_dogfacenet_gallery_photos_are_served_with_attribution(tmp_path):
     first = body.json()["matches"][0]
     assert first["image_url"] == "/gallery/dog0.jpg" and "CC BY 4.0" in body.json()["attribution"]
     assert client.get(first["image_url"]).content[:3] == b"\xff\xd8\xff"  # a JPEG
+
+
+def test_a_photo_stored_sideways_is_turned_upright_first():
+    seen = []
+
+    def detect_faces(images):
+        seen.append(images[0].size)
+        return [None]
+
+    client = TestClient(serve.create_app(serve.Matcher(detect_faces, lambda face: np.eye(6)[0], GALLERY, DOGS, np.zeros(10), 0.1)))
+    exif, buf = Image.Exif(), io.BytesIO()
+    exif[0x0112] = 6  # phones write this tag when held upright
+    Image.new("RGB", (64, 48), "red").save(buf, "JPEG", exif=exif)
+    assert client.post("/match", files={"photo": ("phone.jpg", buf.getvalue())}).status_code == 200
+    assert seen == [(48, 64)]
+
+
+def test_a_published_threshold_is_used_as_it_is_and_about_names_the_model():
+    matcher = serve.Matcher(lambda images: [None], lambda face: np.eye(6)[0], GALLERY, DOGS, None, 0.1, threshold=0.68)
+    about = TestClient(serve.create_app(matcher, model={"architecture": "x"})).get("/about").json()
+    assert matcher.threshold == 0.68 and about["model"] == {"architecture": "x"}

@@ -1,0 +1,46 @@
+{
+ "what": "the service in ONNX Runtime against the published gallery embeddings, which PyTorch made from the same photos. Agreement between two runs of one model, not accuracy.",
+ "release": "demo-v1",
+ "photos": 277,
+ "cosine_min": 0.9677867293357849,
+ "cosine_median": 0.9999995231628418,
+ "photos_above_0.99": 275,
+ "own_photo_is_top_match": 277,
+ "confidence_threshold": 0.6797980666160583,
+ "samples": [
+  {
+   "file": "samples/1.jpg",
+   "dog": "65",
+   "in_gallery": true,
+   "top_match": "65",
+   "score": 0.9699063897132874,
+   "confidence": "confident_match"
+  },
+  {
+   "file": "samples/2.jpg",
+   "dog": "723",
+   "in_gallery": true,
+   "top_match": "723",
+   "score": 0.9043483734130859,
+   "confidence": "confident_match"
+  },
+  {
+   "file": "samples/3.jpg",
+   "dog": "1082",
+   "in_gallery": true,
+   "top_match": "1082",
+   "score": 0.8659030199050903,
+   "confidence": "confident_match"
+  },
+  {
+   "file": "samples/4.jpg",
+   "dog": "1406",
+   "in_gallery": false,
+   "top_match": "1350",
+   "score": 0.6129242777824402,
+   "confidence": "uncertain"
+  }
+ ],
+ "hardware": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39; GPU: none",
+ "code_commit": "c9b530a"
+}

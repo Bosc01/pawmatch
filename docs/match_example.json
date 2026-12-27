@@ -1,58 +1,58 @@
 {
- "query_photo": "data/dogfacenet/after_4_bis/0/0.0.jpg",
- "true_dog_id": "0",
- "photo_choice": "first closed-set test query in split order, not picked for its result",
- "how": "POST /match on the real FastAPI app, trained head detector on CPU, gallery and calibration from the service index. The photo took the whole-photo route, so its embedding is the cached DINOv2 embedding of the same file, not a new forward pass.",
+ "query_photo": "demo/assets/samples/1.jpg in release demo-v1, copied to docs/images/dogfacenet/match_query.jpg",
+ "true_dog_id": "65",
+ "photo_choice": "the first of the four published samples, which were drawn with a fixed seed and not picked for their results",
+ "how": "make serve from a fresh clone at commit c9b530a, then the curl command in README.md. Every model ran on this photo.",
  "response": {
   "matches": [
    {
     "rank": 1,
-    "dog_id": "0",
-    "score": 0.8687853813171387,
-    "image_url": "/gallery/0.jpg"
+    "dog_id": "65",
+    "score": 0.9699063897132874,
+    "image_url": "/gallery/65.jpg"
    },
    {
     "rank": 2,
-    "dog_id": "810",
-    "score": 0.5898163318634033,
-    "image_url": "/gallery/810.jpg"
+    "dog_id": "586",
+    "score": 0.5906080007553101,
+    "image_url": "/gallery/586.jpg"
    },
    {
     "rank": 3,
-    "dog_id": "1189",
-    "score": 0.4536970257759094,
-    "image_url": "/gallery/1189.jpg"
+    "dog_id": "161",
+    "score": 0.524479866027832,
+    "image_url": "/gallery/161.jpg"
    },
    {
     "rank": 4,
-    "dog_id": "920",
-    "score": 0.4508369266986847,
-    "image_url": "/gallery/920.jpg"
+    "dog_id": "1199",
+    "score": 0.45958638191223145,
+    "image_url": "/gallery/1199.jpg"
    },
    {
     "rank": 5,
-    "dog_id": "1003",
-    "score": 0.4405302107334137,
-    "image_url": "/gallery/1003.jpg"
+    "dog_id": "711",
+    "score": 0.4082653820514679,
+    "image_url": "/gallery/711.jpg"
    }
   ],
   "confidence": "confident_match",
-  "confidence_threshold": 0.7969198822975159,
+  "confidence_threshold": 0.6797980666160583,
   "operating_point": {
    "gallery_far": 0.1,
-   "gallery_size": 279
+   "gallery_size": 277
   },
   "confidence_calibration": "The confidence label is a product choice calibrated on benchmark photos only (DogFaceNet val_a photos through the same detect-and-crop path), not on real found-dog photos. All five candidates are always returned.",
   "face": {
    "route": "whole_photo_box_covers_most",
    "note": "The dog's face fills most of the photo, so the whole photo was matched.",
    "box": [
-    25.7,
-    21.0,
-    190.8,
-    174.1
+    7.2,
+    43.7,
+    212.4,
+    196.2
    ],
-   "score": 0.9999308586120605
+   "score": 0.9985252022743225
   },
   "gallery": "dogfacenet",
   "description_used": false,

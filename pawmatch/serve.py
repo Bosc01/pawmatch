@@ -8,7 +8,8 @@ and never stored, and no personal data is collected. This is a demo: the gallery
 public research dataset, not real lost-dog reports. The optional description is
 accepted but not used until the Milestone 3 text model exists.
 
-Run: make serve CONFIG=configs/dogfacenet.toml
+Run: make serve (the published fine-tuned model, see pawmatch.release)
+     make serve-local CONFIG=configs/dogfacenet.toml (models and gallery from this machine)
 """
 import io
 import os
@@ -17,7 +18,7 @@ import numpy as np
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from pawmatch import detect
 
@@ -54,12 +55,14 @@ IMAGE_GALLERIES = {"dogfacenet"}
 class Matcher:
     """detect(images) -> [(box, score) or None]; embed_face(PIL image) -> unit vector.
     The confidence threshold is computed here, at serving time, from the actual gallery
-    size and the val_a impostor scores (detect.confidence_threshold)."""
+    size and the val_a impostor scores (detect.confidence_threshold), unless the gallery
+    was published with its own threshold."""
 
-    def __init__(self, detect_faces, embed_face, gallery, gallery_dogs, impostors, gallery_far, top_k=5):
+    def __init__(self, detect_faces, embed_face, gallery, gallery_dogs, impostors, gallery_far, top_k=5, threshold=None):
         self.detect_faces, self.embed_face = detect_faces, embed_face
         self.gallery, self.dogs, self.gallery_far, self.top_k = gallery, gallery_dogs, gallery_far, top_k
-        self.threshold = detect.confidence_threshold(impostors, gallery_far, len(gallery))[0]
+        self.threshold = (detect.confidence_threshold(impostors, gallery_far, len(gallery))[0] if threshold is None
+                          else threshold)
 
     def __call__(self, img):
         found = self.detect_faces([img])[0]
@@ -78,7 +81,7 @@ class Matcher:
         }
 
 
-def create_app(matcher, dataset="dogfacenet", gallery_paths=None, allowed_origins=()):
+def create_app(matcher, dataset="dogfacenet", gallery_paths=None, allowed_origins=(), model=None):
     app = FastAPI(title="PawMatch demo")
     attribution = ATTRIBUTION[dataset]
     detector_attribution = DETECTOR_ATTRIBUTION[detect.DETECTOR]
@@ -96,7 +99,7 @@ def create_app(matcher, dataset="dogfacenet", gallery_paths=None, allowed_origin
     @app.get("/about")
     def about():
         return {"note": DEMO_NOTE, "attribution": attribution, "detector_attribution": detector_attribution,
-                "gallery": dataset, "stores_photos": False,
+                "model": model, "gallery": dataset, "stores_photos": False,
                 "returns_gallery_images": bool(images)}
 
     @app.post("/match")
@@ -106,7 +109,7 @@ def create_app(matcher, dataset="dogfacenet", gallery_paths=None, allowed_origin
             raise HTTPException(413, f"The photo is larger than {MAX_BYTES // 2**20} MB.")
         try:
             with Image.open(io.BytesIO(data)) as im:
-                img = im.convert("RGB")
+                img = ImageOps.exif_transpose(im).convert("RGB")  # phones store photos sideways, with a tag
         except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
             raise HTTPException(400, NOT_IMAGE)
         result = matcher(img)
@@ -117,6 +120,20 @@ def create_app(matcher, dataset="dogfacenet", gallery_paths=None, allowed_origin
                 "detector_attribution": detector_attribution}
 
     return app
+
+
+def _origins():
+    return [o for o in os.environ.get("PAWMATCH_ALLOWED_ORIGINS", "http://localhost:5173").split(",") if o]
+
+
+def build_release_app():
+    """Factory for uvicorn: the published fine-tuned model and gallery, downloaded on the first run."""
+    from pawmatch import release
+
+    root = release.fetch()
+    matcher = release.matcher(root)
+    return create_app(matcher, "dogfacenet", [root / "gallery" / f"{d}.jpg" for d in matcher.dogs], _origins(),
+                      release.about_model())
 
 
 def build_app():
@@ -130,7 +147,6 @@ def build_app():
     splits, _ = data.load_splits(cfg)
     g, _, _ = data.gallery_query(splits["test"], cfg["protocol"]["seed"])
     assert [splits["test"][i][1] for i in g] == list(dogs), "gallery order changed; rebuild the service index"
-    origins = [o for o in os.environ.get("PAWMATCH_ALLOWED_ORIGINS", "http://localhost:5173").split(",") if o]
     return create_app(Matcher(path.detector, lambda face: detect.embed_faces(path.model, path.tf, [face])[0],
                               gallery, dogs, impostors, cfg["serve"]["confident_gallery_far"], cfg["serve"]["top_k"]),
-                      cfg["dataset"]["name"], [splits["test"][i][0] for i in g], origins)
+                      cfg["dataset"]["name"], [splits["test"][i][0] for i in g], _origins())

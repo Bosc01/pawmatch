@@ -293,3 +293,15 @@ Fixed before the parity run (`pawmatch/demo.py`):
 The box overlap measure was also corrected, because it had compared boxes in two different photo sizes. The committed result is the run after these fixes. The large photos still differ a little because the page scales them to 2048 px first.
 
 **Known limits.** Accuracy on real found-dog photos is not measured. GitHub Pages cannot send the headers that WebAssembly threads need, so the models run on one thread.
+
+## Serving the published model (2026-12-27)
+
+`make serve` used frozen DINOv2 while the study and the browser demo already used the fine-tune. It now runs the demo release (`pawmatch/release.py`).
+
+- **Same files as the demo:** the model, detector, gallery, and threshold come from `demo/manifest.json`, so the service and the demo cannot drift apart. Every file is checked by size and SHA-256.
+- **No PyTorch:** the exported models run in ONNX Runtime, so the service installs from `requirements-serve.txt` and needs no dataset. A local export in `demo/assets/` is never overwritten.
+- **The earlier path stays:** `make serve-local` reads `[serve]` in the config, for a PetFace run or a local checkpoint. Its gallery comes from the older split and has 279 dogs; the published one has the 277 locked-test dogs of `dogfacenet_v2`.
+- **Agreement check:** `results/service_check.json` compares the service with the published embeddings of the same gallery photos. The photos that differ most were cropped to a face box, where a small change in the box changes the crop. No accuracy is measured, and the locked test set is not opened again.
+- **Large photos:** shrunk to 2048 px for detection only, to limit memory. The crop is taken from the full-size photo.
+
+**Fix.** The service ignored the EXIF rotation tag, so a photo that a phone stored sideways was matched sideways. It now turns the photo first, as the demo already did.

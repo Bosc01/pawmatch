@@ -67,7 +67,7 @@ Confirmed by the project owner on October 14, 2026:
 
 Under the PetFace terms, Stay is therefore non-commercial.
 
-Rule: if any of these facts changes, the Stay demo must switch to a model trained only on DogFaceNet before the change takes effect. The service Stay calls today already uses no PetFace data. Its backbone is frozen DINOv2, its face detector is trained on Oxford-IIIT Pet, and its gallery and calibration are DogFaceNet.
+Rule: if any of these facts changes, the Stay demo must switch to a model trained only on DogFaceNet before the change takes effect. The service Stay calls today already uses no PetFace data. Its backbone is DINOv2, frozen or fine-tuned on DogFaceNet only, its face detector is trained on Oxford-IIIT Pet, and its gallery and calibration are DogFaceNet.
 
 ### Dog subset (figures from the paper, Table 4b)
 

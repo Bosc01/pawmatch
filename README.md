@@ -12,9 +12,9 @@ Checked against the Python pipeline on validation photos, in Chrome 159: the bro
 
 PawMatch takes a photo of a found dog and ranks the most likely lost dogs, with a confidence label on the top match. It is open-set: the right dog may not be in the gallery at all.
 
-**Working today:** a trained dog-head detector, DINOv2 embeddings, a FastAPI matching service, and an exact top-100 scorer in C++ (SIMD) and CUDA.
+**Working today:** a trained dog-head detector, a fine-tuned DINOv2 matching model, a FastAPI service that runs both, and an exact top-100 scorer in C++ (SIMD) and CUDA.
 
-**Not done yet:** training on PetFace, and serving the fine-tuned weights. The service still uses frozen DINOv2. The study below is the only re-identification result reported here; earlier DogFaceNet development runs are in `results/dev/`.
+**Not done yet:** training on PetFace. The study below is the only re-identification result reported here; earlier DogFaceNet development runs are in `results/dev/`.
 
 ## How it works
 
@@ -22,12 +22,12 @@ PawMatch takes a photo of a found dog and ranks the most likely lost dogs, with 
 flowchart LR
     A[Found-dog photo] --> B[Dog-head detector<br/>Faster R-CNN]
     B --> C[Square crop<br/>or whole photo]
-    C --> D[DINOv2 ViT-S/14<br/>embedding]
+    C --> D[Fine-tuned DINOv2 ViT-S/14<br/>embedding]
     D --> E[Exact search<br/>over the gallery]
     E --> F[Ranked dogs and a<br/>confidence label]
 ```
 
-The demo service returns the top five and searches its 279-dog gallery with NumPy. The exact top-100 scorers in C++ and CUDA are built and benchmarked separately, below, and are not wired into the service yet.
+The demo service returns the top five and searches its 277-dog gallery with NumPy. The exact top-100 scorers in C++ and CUDA are built and benchmarked separately, below, and are not wired into the service yet.
 
 ## Dog-head detector
 
@@ -45,32 +45,42 @@ The detector trains and tests on Oxford-IIIT Pet photos, so this is in-distribut
 
 ## One match, end to end
 
-The first query photo in the DogFaceNet test split, taken in order and not picked for its result:
+The first of the four sample photos in the browser demo. They were drawn with a fixed seed and not picked for their results:
 
 | Query photo | Top match in the gallery |
 |---|---|
 | ![Query photo of a dog's face](docs/images/dogfacenet/match_query.jpg) | ![Gallery photo of the same dog](docs/images/dogfacenet/match_top1.jpg) |
 
+The service runs the model, detector, and gallery that the browser demo publishes, in ONNX Runtime. It needs Python 3.12 or later, and no PyTorch or dataset. The first start downloads about 80 MB and checks every file against [demo/manifest.json](demo/manifest.json).
+
 ```bash
+python3 -m venv venv && venv/bin/pip install -r requirements-serve.txt
 make serve
+```
+
+In a second terminal:
+
+```bash
 curl -F photo=@docs/images/dogfacenet/match_query.jpg localhost:8000/match
 ```
 
 ```json
 {
   "matches": [
-    {"rank": 1, "dog_id": "0", "score": 0.8688, "image_url": "/gallery/0.jpg"},
-    {"rank": 2, "dog_id": "810", "score": 0.5898, "image_url": "/gallery/810.jpg"},
-    {"rank": 3, "dog_id": "1189", "score": 0.4537, "image_url": "/gallery/1189.jpg"}
+    {"rank": 1, "dog_id": "65", "score": 0.9699, "image_url": "/gallery/65.jpg"},
+    {"rank": 2, "dog_id": "586", "score": 0.5906, "image_url": "/gallery/586.jpg"},
+    {"rank": 3, "dog_id": "161", "score": 0.5245, "image_url": "/gallery/161.jpg"}
   ],
   "confidence": "confident_match",
-  "confidence_threshold": 0.7969,
-  "operating_point": {"gallery_far": 0.1, "gallery_size": 279},
-  "face": {"route": "whole_photo_box_covers_most", "score": 0.9999}
+  "confidence_threshold": 0.6798,
+  "operating_point": {"gallery_far": 0.1, "gallery_size": 277},
+  "face": {"route": "whole_photo_box_covers_most", "score": 0.9985}
 }
 ```
 
-Dog 0 is the right dog. The response is shortened and rounded; the full one, and how it was recorded, is in [docs/match_example.json](docs/match_example.json). One example shows what the service returns, not how often it is right. Photos: DogFaceNet, CC BY 4.0, Guillaume Mougeot, [doi:10.5281/zenodo.12578449](https://doi.org/10.5281/zenodo.12578449).
+Dog 65 is the right dog. The response is shortened and rounded; the full one, and how it was recorded, is in [docs/match_example.json](docs/match_example.json). This is an easy case: the two photos look like they were taken moments apart, and a lost dog's photos would not be. It shows what the service returns, not how often it is right. Photos: DogFaceNet, CC BY 4.0, Guillaume Mougeot, [doi:10.5281/zenodo.12578449](https://doi.org/10.5281/zenodo.12578449).
+
+Does the service run the model that was tested? `make serve-check` embeds all 277 gallery photos again and compares them with the published embeddings, which PyTorch made on another machine. 275 of 277 have a cosine similarity above 0.99, the lowest is 0.968, and each photo is closest to its own embedding ([results/service_check.json](results/service_check.json)). This shows agreement, not accuracy; accuracy is measured in the study below.
 
 ## Does fine-tuning beat the frozen model?
 
@@ -165,7 +175,9 @@ make study       # DogFaceNet training study; resumes if interrupted (STAGE=esti
 make rerank-head # cross-attention rerank head (20-step cap outside PetFace)
 make retrieve    # Milestone 2: stage 1, rerank, open set, corruptions, significance
 make detect      # face detector timing and detection failure on the corruption set
-make serve       # POST /match demo service (PORT=8000 by default)
+make serve       # POST /match with the published models (PORT=8000 by default)
+make serve-check # the served model against the published gallery embeddings
+make serve-local # the same service with this machine's dataset and checkpoint
 make export      # flat binary fixtures for the C++ scorer
 make cpp-test    # GoogleTest parity, top-k, and allocation tests
 make bench       # C++ latency benchmark
