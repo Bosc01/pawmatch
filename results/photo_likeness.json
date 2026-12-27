@@ -1,0 +1,344 @@
+{
+ "what": "rank-1 of the DogFaceNet study, split by how alike the query and its dog's gallery photo look in plain pixels. Fifth 1 is the least alike. A breakdown of the published test, decided on after it was opened.",
+ "source": "results/dogfacenet_study.json",
+ "split_sha256": "94d1529afc868d94275d5bced384e4c15847515ac5b7dfaeda3f4e907cfbe95c",
+ "look_alike_limit": {
+  "value": 0.6271913051605225,
+  "set_on": "validation dogs",
+  "quantile_of_different_dog_pairs": 0.99
+ },
+ "groups": {
+  "all": {
+   "queries": 1343,
+   "dogs": 277,
+   "likeness_range": [
+    -0.3633940815925598,
+    0.9967875480651855
+   ],
+   "rank1": {
+    "frozen": {
+     "value": 0.8108711839166046,
+     "ci95": [
+      0.7645271067714566,
+      0.8532787578147497
+     ]
+    },
+    "arcface": {
+     "value": 0.938446264581782,
+     "ci95": [
+      0.9155921592476545,
+      0.9593827246950584
+     ]
+    },
+    "arcface_bh": {
+     "value": 0.9391908662199058,
+     "ci95": [
+      0.9152981609911028,
+      0.960410111083099
+     ]
+    }
+   }
+  },
+  "without_look_alikes": {
+   "queries": 1079,
+   "dogs": 254,
+   "likeness_range": [
+    -0.3633940815925598,
+    0.6264852285385132
+   ],
+   "rank1": {
+    "frozen": {
+     "value": 0.7701575532900834,
+     "ci95": [
+      0.719473695985324,
+      0.8193806686898644
+     ]
+    },
+    "arcface": {
+     "value": 0.9289465554525794,
+     "ci95": [
+      0.9024559157022208,
+      0.9543691128346983
+     ]
+    },
+    "arcface_bh": {
+     "value": 0.929255483472351,
+     "ci95": [
+      0.9012423087345414,
+      0.9545057739238448
+     ]
+    }
+   }
+  },
+  "fifth_1": {
+   "queries": 269,
+   "dogs": 128,
+   "likeness_range": [
+    -0.3633940815925598,
+    0.20294445753097534
+   ],
+   "rank1": {
+    "frozen": {
+     "value": 0.6691449814126395,
+     "ci95": [
+      0.5843231501140206,
+      0.7489627659574467
+     ]
+    },
+    "arcface": {
+     "value": 0.9070631970260223,
+     "ci95": [
+      0.8509154929577465,
+      0.9500094390507011
+     ]
+    },
+    "arcface_bh": {
+     "value": 0.9058240396530359,
+     "ci95": [
+      0.8461447212336892,
+      0.9509475890985325
+     ]
+    }
+   }
+  },
+  "fifth_2": {
+   "queries": 269,
+   "dogs": 138,
+   "likeness_range": [
+    0.2031552791595459,
+    0.3565695583820343
+   ],
+   "rank1": {
+    "frozen": {
+     "value": 0.7397769516728625,
+     "ci95": [
+      0.6643829691425321,
+      0.8137275337089803
+     ]
+    },
+    "arcface": {
+     "value": 0.9306071871127635,
+     "ci95": [
+      0.8983776782578152,
+      0.9629697712418301
+     ]
+    },
+    "arcface_bh": {
+     "value": 0.9256505576208178,
+     "ci95": [
+      0.8926276519554318,
+      0.958167169882651
+     ]
+    }
+   }
+  },
+  "fifth_3": {
+   "queries": 268,
+   "dogs": 157,
+   "likeness_range": [
+    0.356850266456604,
+    0.47097253799438477
+   ],
+   "rank1": {
+    "frozen": {
+     "value": 0.7947761194029851,
+     "ci95": [
+      0.7358978521478521,
+      0.8537865318776907
+     ]
+    },
+    "arcface": {
+     "value": 0.9241293532338308,
+     "ci95": [
+      0.8870860215053763,
+      0.9543028639764504
+     ]
+    },
+    "arcface_bh": {
+     "value": 0.9291044776119403,
+     "ci95": [
+      0.8939293121327342,
+      0.9586666666666668
+     ]
+    }
+   }
+  },
+  "fifth_4": {
+   "queries": 269,
+   "dogs": 154,
+   "likeness_range": [
+    0.47130149602890015,
+    0.6236468553543091
+   ],
+   "rank1": {
+    "frozen": {
+     "value": 0.8736059479553904,
+     "ci95": [
+      0.8215486206221875,
+      0.9227720450281426
+     ]
+    },
+    "arcface": {
+     "value": 0.9529120198265179,
+     "ci95": [
+      0.9236344269765322,
+      0.978992697708014
+     ]
+    },
+    "arcface_bh": {
+     "value": 0.9553903345724907,
+     "ci95": [
+      0.9274780695240642,
+      0.9802390993121908
+     ]
+    }
+   }
+  },
+  "fifth_5": {
+   "queries": 268,
+   "dogs": 134,
+   "likeness_range": [
+    0.6246207356452942,
+    0.9967875480651855
+   ],
+   "rank1": {
+    "frozen": {
+     "value": 0.9776119402985075,
+     "ci95": [
+      0.9591779622296679,
+      0.9926739926739927
+     ]
+    },
+    "arcface": {
+     "value": 0.9776119402985075,
+     "ci95": [
+      0.9602790821819892,
+      0.9924242424242424
+     ]
+    },
+    "arcface_bh": {
+     "value": 0.9800995024875621,
+     "ci95": [
+      0.9642390378884633,
+      0.9936404772192617
+     ]
+    }
+   }
+  }
+ },
+ "tests": {
+  "correction": "Benjamini-Hochberg across all 12 tests",
+  "results": [
+   {
+    "group": "without_look_alikes",
+    "a": "arcface",
+    "b": "frozen",
+    "difference": 0.1587890021624961,
+    "p": 9.999000099990002e-05,
+    "p_bh": 0.00014998500149985002,
+    "significant_at_0.05": true
+   },
+   {
+    "group": "without_look_alikes",
+    "a": "arcface_bh",
+    "b": "frozen",
+    "difference": 0.15909793018226753,
+    "p": 9.999000099990002e-05,
+    "p_bh": 0.00014998500149985002,
+    "significant_at_0.05": true
+   },
+   {
+    "group": "fifth_1",
+    "a": "arcface",
+    "b": "frozen",
+    "difference": 0.2379182156133829,
+    "p": 9.999000099990002e-05,
+    "p_bh": 0.00014998500149985002,
+    "significant_at_0.05": true
+   },
+   {
+    "group": "fifth_1",
+    "a": "arcface_bh",
+    "b": "frozen",
+    "difference": 0.23667905824039653,
+    "p": 9.999000099990002e-05,
+    "p_bh": 0.00014998500149985002,
+    "significant_at_0.05": true
+   },
+   {
+    "group": "fifth_2",
+    "a": "arcface",
+    "b": "frozen",
+    "difference": 0.19083023543990085,
+    "p": 9.999000099990002e-05,
+    "p_bh": 0.00014998500149985002,
+    "significant_at_0.05": true
+   },
+   {
+    "group": "fifth_2",
+    "a": "arcface_bh",
+    "b": "frozen",
+    "difference": 0.18587360594795538,
+    "p": 9.999000099990002e-05,
+    "p_bh": 0.00014998500149985002,
+    "significant_at_0.05": true
+   },
+   {
+    "group": "fifth_3",
+    "a": "arcface",
+    "b": "frozen",
+    "difference": 0.12935323383084577,
+    "p": 9.999000099990002e-05,
+    "p_bh": 0.00014998500149985002,
+    "significant_at_0.05": true
+   },
+   {
+    "group": "fifth_3",
+    "a": "arcface_bh",
+    "b": "frozen",
+    "difference": 0.13432835820895522,
+    "p": 9.999000099990002e-05,
+    "p_bh": 0.00014998500149985002,
+    "significant_at_0.05": true
+   },
+   {
+    "group": "fifth_4",
+    "a": "arcface",
+    "b": "frozen",
+    "difference": 0.07930607187112763,
+    "p": 0.00019998000199980003,
+    "p_bh": 0.00023997600239976003,
+    "significant_at_0.05": true
+   },
+   {
+    "group": "fifth_4",
+    "a": "arcface_bh",
+    "b": "frozen",
+    "difference": 0.08178438661710037,
+    "p": 0.00019998000199980003,
+    "p_bh": 0.00023997600239976003,
+    "significant_at_0.05": true
+   },
+   {
+    "group": "fifth_5",
+    "a": "arcface",
+    "b": "frozen",
+    "difference": 0.0,
+    "p": 1.0,
+    "p_bh": 1.0,
+    "significant_at_0.05": false
+   },
+   {
+    "group": "fifth_5",
+    "a": "arcface_bh",
+    "b": "frozen",
+    "difference": 0.002487562189054726,
+    "p": 0.8162183781621838,
+    "p_bh": 0.8904200489042005,
+    "significant_at_0.05": false
+   }
+  ]
+ },
+ "hardware": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39; GPU: none",
+ "code_commit": "ac0d5a2"
+}

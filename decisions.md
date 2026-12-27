@@ -322,3 +322,5 @@ Fixed before any accuracy was read this way (`pawmatch/likeness.py`), with valid
 - **Reporting:** the numbers go into the README whichever way they come out.
 
 **Known limits, stated in advance.** Pixels that differ can mean another day or only a turned head, so a low likeness does not prove that the photos were taken on different occasions. Rotated photos have black corners, which the center crop leaves out only in part.
+
+**Outcome** (`results/photo_likeness.json`, run once at ac0d5a2). The overall scores equal the published ones. In the least alike fifth, rank-1 is 66.91% frozen and 90.71% for ArcFace; in the most alike fifth, both are 97.76%. Without the 264 look-alike queries, frozen falls from 81.09% to 77.02% and ArcFace from 93.84% to 92.89%. Both fine-tunes beat the frozen model significantly in every group except the most alike fifth. The near-identical photos raised the frozen score more than the fine-tuned one, so the published gain was understated, not inflated.

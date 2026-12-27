@@ -87,6 +87,23 @@ def study_table(results):
     return "\n".join(lines)
 
 
+def likeness_table(results):
+    r = results.get("photo_likeness.json")
+    if not r:
+        return "Not run yet. The protocol is fixed in `decisions.md`."
+    groups = r["groups"]
+    names = {"fifth_1": "Least alike fifth", "fifth_2": "Second fifth", "fifth_3": "Middle fifth", "fifth_4": "Fourth fifth",
+             "fifth_5": "Most alike fifth", "without_look_alikes": "All, without look-alikes", "all": "All (published above)"}
+    gain = {t["group"]: t for t in r["tests"]["results"] if t["a"] == "arcface"}
+    lines = ["| Query and gallery photo | Queries | Frozen rank-1 | ArcFace rank-1 | Gain (points) |", "|---|---|---|---|---|"]
+    for k, name in names.items():
+        v, scores = groups[k]["rank1"], groups[k]["queries"]
+        diff = 100 * (v["arcface"]["value"] - v["frozen"]["value"])
+        note = "" if k == "all" or gain[k]["significant_at_0.05"] else ", not significant"
+        lines.append(f"| {name} | {scores:,} | {_pct(v['frozen'])} | {_pct(v['arcface'])} | {diff:.1f}{note} |")
+    return "\n".join(lines)
+
+
 CUDA_VERSIONS = {"v0_naive": "CPU scalar", "v5_ilp": "CPU AVX2", "cuda_with_transfer": "CUDA, with transfers",
                  "cuda_kernel_only": "CUDA, kernel only"}
 
@@ -134,7 +151,8 @@ def demo_parity(results):
             f"photo is {min(s['cosine_min'] for s in sets.values()):.4f}. Every figure is in `results/demo_parity.json`.")
 
 
-SECTIONS = {"demo": demo_parity, "problem": problem, "m1": m1_table, "detector": detector_table, "m4": m4_table, "cuda": cuda_table, "study": study_table}
+SECTIONS = {"demo": demo_parity, "problem": problem, "m1": m1_table, "detector": detector_table, "m4": m4_table, "cuda": cuda_table, "study": study_table,
+            "likeness": likeness_table}
 EXTERNAL = "external.json"  # sourced outside figures: shown in the README, never offered as project results
 
 
