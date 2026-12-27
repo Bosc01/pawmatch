@@ -15,31 +15,16 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from pawmatch.likeness import likeness, thumbs  # noqa: E402
+
 SHOWN, COLUMNS, THUMB = 48, 8, 96
-CROPS = [(24 + dx - s, 24 + dy - s, 200 + dx + s, 200 + dy + s)
-         for s in (-10, 0, 10) for dx in (-14, 0, 14) for dy in (-14, 0, 14)]
-
-
-def thumb(im, box):
-    v = np.asarray(im.crop(box).resize((24, 24), Image.BILINEAR), np.float32).reshape(-1, 3)
-    v = (v - v.mean(0)).ravel()
-    return v / (np.linalg.norm(v) + 1e-6)
 
 
 def main(images="data/dogfacenet/after_4_bis"):
     paths = sorted(str(p) for p in Path(images).rglob("*.jpg"))
     dogs = np.array([Path(p).parent.name for p in paths])
-    base, crops = [], []
-    for p in paths:
-        with Image.open(p) as im:
-            im = im.convert("RGB")
-        base.append(thumb(im, (24, 24, 200, 200)))
-        crops.append([thumb(im, b) for b in CROPS])
-    base, crops = np.array(base), np.array(crops)
-    best = np.full((len(paths), len(paths)), -1, np.float32)
-    for k in range(len(CROPS)):
-        np.maximum(best, base @ crops[:, k].T, out=best)
-    best = np.maximum(best, best.T)
+    best = likeness(*thumbs(paths))
     best[dogs[:, None] == dogs[None]] = -1
     a, b = np.triu_indices(len(paths), 1)
     pairs = {}

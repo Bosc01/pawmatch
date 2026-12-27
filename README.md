@@ -102,6 +102,24 @@ Batch-hard mining was not significantly better than plain ArcFace on any of the 
 
 Building the split turned up nine dogs that DogFaceNet files under two different IDs, with the same photos in both. In the earlier development split, seven of those pairs sat on two sides of a split, three of them across train and test. `splits/dogfacenet_aliases.json` merges them before the new split is drawn, and `scripts/find_duplicate_dogs.py` finds the candidates.
 
+### When the two photos do not look alike
+
+DogFaceNet has near-identical photos of the same dog, which make matching easy. This splits the published rank-1 by how alike the query and the gallery photo look in plain pixels, with no model involved.
+
+<!-- likeness:start -->
+| Query and gallery photo | Queries | Frozen rank-1 | ArcFace rank-1 | Gain (points) |
+|---|---|---|---|---|
+| Least alike fifth | 269 | 66.91% (58.43 to 74.90) | 90.71% (85.09 to 95.00) | 23.8 |
+| Second fifth | 269 | 73.98% (66.44 to 81.37) | 93.06% (89.84 to 96.30) | 19.1 |
+| Middle fifth | 268 | 79.48% (73.59 to 85.38) | 92.41% (88.71 to 95.43) | 12.9 |
+| Fourth fifth | 269 | 87.36% (82.15 to 92.28) | 95.29% (92.36 to 97.90) | 7.9 |
+| Most alike fifth | 268 | 97.76% (95.92 to 99.27) | 97.76% (96.03 to 99.24) | 0.0, not significant |
+| All, without look-alikes | 1,079 | 77.02% (71.95 to 81.94) | 92.89% (90.25 to 95.44) | 15.9 |
+| All (published above) | 1,343 | 81.09% (76.45 to 85.33) | 93.84% (91.56 to 95.94) | 12.8 |
+<!-- likeness:end -->
+
+Fine-tuning adds nothing on near-identical photos and the most on photos that differ in place, light, or pose. Look-alikes are pairs more alike than 99% of photo pairs of different dogs. This breakdown was decided on after the test set was opened, and reuses its saved results; the rules were fixed before any score was read this way (`decisions.md`). Photos that look different can still come from the same day. Every figure is in [results/photo_likeness.json](results/photo_likeness.json).
+
 ## Re-identification on PetFace
 
 <!-- m1:start -->
@@ -172,6 +190,7 @@ make embed       # cache embeddings, corrupted test sets, and patch features
 make eval        # Milestone 1 metrics with bootstrap intervals
 make train       # fine-tune (smoke steps only outside PetFace)
 make study       # DogFaceNet training study; resumes if interrupted (STAGE=estimate for hours)
+make likeness    # the study's rank-1, split by how alike the two photos look
 make rerank-head # cross-attention rerank head (20-step cap outside PetFace)
 make retrieve    # Milestone 2: stage 1, rerank, open set, corruptions, significance
 make detect      # face detector timing and detection failure on the corruption set
