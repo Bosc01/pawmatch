@@ -305,3 +305,20 @@ The box overlap measure was also corrected, because it had compared boxes in two
 - **Large photos:** shrunk to 2048 px for detection only, to limit memory. The crop is taken from the full-size photo.
 
 **Fix.** The service ignored the EXIF rotation tag, so a photo that a phone stored sideways was matched sideways. It now turns the photo first, as the demo already did.
+
+## Accuracy when the photos do not look alike (2026-12-27)
+
+**Question.** The training study listed near-identical photos of the same dog as a known limit. How much of its rank-1 comes from them, and does fine-tuning still help without them?
+
+**This is a breakdown, not a new test.** It was decided on after the locked test set was opened and its overall scores were known. It reuses the saved test embeddings, runs no model, and chooses nothing. The overall scores must equal the published ones, or the code stops.
+
+Fixed before any accuracy was read this way (`pawmatch/likeness.py`), with validation photos only:
+
+- **Likeness:** the best correlation between 24 x 24 color thumbnails over 27 shifted or zoomed crops, as in `scripts/find_duplicate_dogs.py`. It uses pixels only and no model, so it favors neither model.
+- **Fifths:** the test queries in five equal parts by the likeness of the query and its dog's gallery photo. All five are reported.
+- **Look-alikes:** queries above the 99th percentile of the likeness of two different dogs, computed on validation dogs. Rank-1 is also reported without them.
+- **Checked by eye** on 40 validation pairs: the most alike fifth is mostly near-identical shots, and the least alike fifth mostly differs in place, light, or pose.
+- **Statistics:** 95% bootstrap over dogs, and paired permutation tests of each fine-tune against the frozen model, with one Benjamini-Hochberg correction across all 12.
+- **Reporting:** the numbers go into the README whichever way they come out.
+
+**Known limits, stated in advance.** Pixels that differ can mean another day or only a turned head, so a low likeness does not prove that the photos were taken on different occasions. Rotated photos have black corners, which the center crop leaves out only in part.

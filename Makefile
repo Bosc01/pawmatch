@@ -5,7 +5,7 @@ STAGE ?= all
 PY = venv/bin/python
 BACKBONES = resnet50_in1k clip_vitb16 dinov2_vits14
 
-.PHONY: data embed eval train study rerank-head retrieve precision-test detect serve serve-local serve-check export cpp cpp-test bench bench-cuda test readme facts demo-assets demo demo-parity
+.PHONY: data embed eval train study likeness rerank-head retrieve precision-test detect serve serve-local serve-check export cpp cpp-test bench bench-cuda test readme facts demo-assets demo demo-parity
 
 data:
 	$(PY) -m pawmatch.data $(CONFIG)
@@ -25,6 +25,9 @@ train:
 
 study:
 	$(PY) -m pawmatch.study configs/dogfacenet_train.toml $(STAGE)
+
+likeness:
+	$(PY) -m pawmatch.likeness configs/dogfacenet_train.toml
 
 rerank-head:
 	$(PY) -m pawmatch.xattn $(CONFIG) train
