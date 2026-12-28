@@ -1,5 +1,6 @@
 """The browser demo: its files, its numbers, its notices, and its JavaScript pipeline."""
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -104,3 +105,10 @@ def test_javascript_routes_and_a_drawn_box_never_uses_the_detector():
     assert r["none"] == ["whole_photo_no_box", None, [1, 2]] and r["low"][:2] == ["whole_photo_no_box", None]
     assert r["best"][:2] == ["face_box", [20, 10, 60, 40]] and r["large"][0] == "whole_photo_box_covers_most"
     assert r["drawn"] == ["drawn_box", [16, 1, 64, 49], ["embedding"]]
+
+
+def test_the_page_shows_the_committed_scores_on_photos_that_look_different():
+    text = re.search(r'<p id="harder">(.*?)</p>', Path("demo/index.html").read_text(), re.S)[1]
+    groups = json.loads(Path("results/photo_likeness.json").read_text())["groups"]
+    shown = [("fifth_1", "arcface"), ("all", "frozen"), ("fifth_1", "frozen")]
+    assert re.findall(r"[\d.]+%", text) == [f"{100 * groups[g]['rank1'][m]['value']:.2f}%" for g, m in shown]
